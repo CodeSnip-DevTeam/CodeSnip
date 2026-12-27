@@ -111,8 +111,16 @@
       addButton("copy-btn", current === "es" ? "Copiar" : current === "en" ? "Copy" : "Kopyala", event => window.copyCode(snip.id, event));
       addButton("delete-btn", current === "es" ? "Eliminar" : current === "en" ? "Delete" : "Sil", () => window.deleteSnip(snip.id));
       header.append(heading, actions);
-      const pre = document.createElement("pre"); pre.style.whiteSpace = wrap ? "pre-wrap" : "pre";
-      const code = document.createElement("code"); code.id = String(snip.id); code.style.fontSize = fontSize; code.textContent = source; pre.appendChild(code);
+      let langClass = "language-none";
+      if (snip.category === "web") {
+        langClass = source.trim().startsWith("<") ? "language-html" : "language-css";
+      } else if (snip.category === "unix" || snip.category === "windows_terminal") {
+        langClass = "language-bash";
+      } else if (snip.category === "ai") {
+        langClass = "language-javascript";
+      }
+      const pre = document.createElement("pre"); pre.style.whiteSpace = wrap ? "pre-wrap" : "pre"; pre.className = langClass;
+      const code = document.createElement("code"); code.id = String(snip.id); code.style.fontSize = fontSize; code.className = langClass; code.textContent = source; pre.appendChild(code);
       const stats = document.createElement("div"); stats.className = "code-stats";
       stats.textContent = source.split("\n").length + " " + (current === "tr" ? "satır" : current === "es" ? "líneas" : "lines") + " · " + source.length + " " + (current === "tr" ? "karakter" : current === "es" ? "caracteres" : "characters");
       card.append(header, pre, stats); fragment.appendChild(card);
@@ -141,10 +149,6 @@
     });
     localStorage.setItem("codesnip_categories", JSON.stringify(categories));
     if (typeof renderCategories === "function") renderCategories();
-    document.querySelectorAll("#dynamic-categories .nav-item").forEach((button, index) => {
-      const category = categories[index], label = button.querySelector("span span");
-      if (category && label) label.textContent = category.name[current] || category.name.tr;
-    });
   }
   function applyVisualRefresh() {
     const accent = document.getElementById("setting-theme-color");

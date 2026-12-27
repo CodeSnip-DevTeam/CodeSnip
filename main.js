@@ -8,6 +8,15 @@ const MAX_BACKUP_SIZE_BYTES = 20 * 1024 * 1024;
 const MAX_BACKUP_SNIPPETS = 10000;
 
 function isValidSnippetBackup(data) {
+    if (Array.isArray(data)) {
+        return isValidSnippetList(data);
+    }
+    return data && typeof data === 'object' &&
+        data.version === 1 &&
+        isValidSnippetList(data.snippets);
+}
+
+function isValidSnippetList(data) {
     return Array.isArray(data) && data.length <= MAX_BACKUP_SNIPPETS && data.every(snippet =>
         snippet && typeof snippet === 'object' && !Array.isArray(snippet) &&
         typeof snippet.id === 'string' && snippet.id.trim().length > 0 &&
@@ -38,7 +47,9 @@ function createWindow() {
 
     mainWindow.setMenu(null);
     mainWindow.loadFile('index.html');
-    // mainWindow.webContents.toggleDevTools(); 
+    mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
+        console.error(`CodeSnip could not load index.html: ${errorCode} ${errorDescription}`);
+    });
 
     mainWindow.on('closed', () => {
         mainWindow = null;
@@ -66,6 +77,9 @@ ipcMain.on('window-close', () => {
 
 // 💾 JSON Dışa Aktarma (Export) Handleri
 ipcMain.handle('export-data', async (event, dataString) => {
+    if (typeof dataString !== 'string' || Buffer.byteLength(dataString, 'utf-8') > MAX_BACKUP_SIZE_BYTES) {
+        return { success: false, message: 'Yedek dosyası boyutu geçersiz veya çok büyük.' };
+    }
     const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
         title: 'CodeSnip Verilerini Yedekle',
         defaultPath: path.join(app.getPath('downloads'), 'codesnip_backup_26Q3.6.json'),

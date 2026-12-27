@@ -20,6 +20,18 @@ function readJsonStorage(key, fallback) {
 
 window.readJsonStorage = readJsonStorage;
 
+function copyTextFallback(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    textarea.remove();
+}
+
 let currentCategory = 'all';
 let currentLang = 'tr';
 
@@ -126,7 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (maxBtn) maxBtn.addEventListener('click', () => window.codeSnipAPI.maximize());
     if (closeBtn) closeBtn.addEventListener('click', () => window.codeSnipAPI.close());
 
-    const allCodesBtn = document.querySelector('.sidebar-menu li:first-child');
+    const allCodesBtn = document.getElementById('nav-all');
     if (allCodesBtn) allCodesBtn.classList.add('active');
 
     // ⚡ IPC Dinleyici Bellek Temizliği (Global Spotlight)
@@ -312,12 +324,21 @@ function kartiKopruyeDonustur(id) {
 
     try {
         const jsonMetni = JSON.stringify(kartVerisi);
-        const sifreliKopru = btoa(encodeURIComponent(jsonMetni).replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode('0x' + p1)));
+        const sifreliKopru = btoa(Array.from(new TextEncoder().encode(jsonMetni), byte => String.fromCharCode(byte)).join(''));
         const tamPaylasimMetni = `import:${sifreliKopru}`;
 
-        navigator.clipboard.writeText(tamPaylasimMetni).then(() => {
-            alert(currentLang === 'tr' ? "Kod paylaşım köprüsü panoya kopyalandı! Arkadaşına gönderebilirsin." : "Code share bridge copied to clipboard!");
-        });
+        const successMessage = currentLang === 'tr'
+            ? "Kod paylaşım köprüsü panoya kopyalandı! Arkadaşına gönderebilirsin."
+            : "Code share bridge copied to clipboard!";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(tamPaylasimMetni).then(() => alert(successMessage)).catch(() => {
+                copyTextFallback(tamPaylasimMetni);
+                alert(successMessage);
+            });
+        } else {
+            copyTextFallback(tamPaylasimMetni);
+            alert(successMessage);
+        }
     } catch (err) {
         console.error("Paylaşım kodu oluşturulamadı:", err);
     }
@@ -408,6 +429,7 @@ window.closeFormPanel = function () {
 
 window.toggleSettingsModal = function () {
     const modal = document.getElementById('settings-modal');
+    if (!modal) return;
     modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
 };
 
@@ -438,11 +460,11 @@ function applySettings() {
     const wrapEnabled = settingWrap ? settingWrap.checked : false;
 
     const glassBlur = settingGlassBlur ? settingGlassBlur.value : '16';
-    const glassOpacity = settingGlassOpacity ? settingGlassOpacity.value : '5';
-    const themeColor = settingThemeColor ? settingThemeColor.value : '#007acc';
+    const glassOpacity = settingGlassOpacity ? settingGlassOpacity.value : '16';
+    const themeColor = settingThemeColor ? settingThemeColor.value : '#256ccd';
     const bgType = settingBgType ? settingBgType.value : 'color';
     const bgColor = settingBgColor ? settingBgColor.value : '#1e1e1e';
-    const bgImage = (settingBgImage && settingBgImage.value.trim() !== '') ? settingBgImage.value : 'abstract_beta.png';
+    const bgImage = settingBgImage ? settingBgImage.value.trim() : '';
 
     document.body.className = theme === 'dark' ? 'dark-theme' : 'light-theme';
     const root = document.documentElement;
@@ -475,7 +497,7 @@ function applySettings() {
 
     const sidebar = document.querySelector('.sidebar');
     const addPanel = document.getElementById('add-form-panel');
-    const modalContent = document.querySelector('.modal-content');
+    const modalContent = document.querySelector('#settings-modal .modal-content');
 
     if (sidebar) sidebar.classList.toggle('liquid_glass', glass);
     if (addPanel) addPanel.classList.toggle('liquid_glass', glass);
@@ -513,15 +535,15 @@ function applySettings() {
 }
 
 function loadSettings() {
-    const defaultBackgroundImage = 'abstract_beta.png';
+    const defaultBackgroundImage = '';
     let saved = readJsonStorage('app_settings', null);
 
     if (!saved) {
         saved = {
             theme: 'dark', glass: true, fontSize: '14px', lang: 'tr',
             toastEnabled: true, wrapEnabled: false, glassBlur: '16',
-            glassOpacity: '5', themeColor: '#007acc', bgType: 'image',
-            bgColor: '#1e1e1e', bgImage: defaultBackgroundImage
+            glassOpacity: '5', themeColor: '#256ccd', bgType: 'color',
+            bgColor: '#070b11', bgImage: ''
         };
         localStorage.setItem('app_settings', JSON.stringify(saved));
     }
@@ -551,9 +573,15 @@ window.copyCode = function (id, event) {
     const codeElem = document.getElementById(id);
     if (!codeElem) return;
 
-    navigator.clipboard.writeText(codeElem.innerText);
+    const text = codeElem.textContent;
+    const copyPromise = navigator.clipboard && navigator.clipboard.writeText
+        ? navigator.clipboard.writeText(text)
+        : Promise.reject(new Error('Clipboard API unavailable'));
 
-    const btn = event.target;
+    copyPromise.catch(() => copyTextFallback(text));
+
+    const btn = event && event.currentTarget ? event.currentTarget : event && event.target;
+    if (!btn) return;
     btn.innerText = t('Kopyalandı!', 'Copied!');
 
     const settingToast = document.getElementById('setting-toast');
@@ -731,6 +759,19 @@ if (spInputEl) {
 
 // 🎹 Klavye Dinleyicisi
 window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const settingsModal = document.getElementById('settings-modal');
+        if (settingsModal && settingsModal.style.display !== 'none') {
+            settingsModal.style.display = 'none';
+            return;
+        }
+        const categoryModal = document.getElementById('category-modal');
+        if (categoryModal && categoryModal.style.display !== 'none') {
+            categoryModal.style.display = 'none';
+            return;
+        }
+    }
+
     const spotlightOverlay = document.getElementById('spotlight-overlay');
     const spotlightInput = document.getElementById('spotlight-input');
     const resultsDiv = document.getElementById('spotlight-results');
@@ -800,8 +841,10 @@ window.addEventListener('keydown', (e) => {
                 const kategori = girdi.substring(1, ilkBosluk).toLowerCase();
                 const kodIcerigi = girdi.substring(ilkBosluk + 1);
                 const varsayilanBaslik = `Quick Snippet (${kategori.toUpperCase()})`;
-
-                hariciKartEkle(varsayilanBaslik, kodIcerigi, kategori);
+                const categories = readJsonStorage('codesnip_categories', []);
+                const existingCategory = categories.find(category => category.id === kategori);
+                const targetCategory = existingCategory ? existingCategory.id : (categories[0]?.id || 'uncategorized');
+                hariciKartEkle(varsayilanBaslik, kodIcerigi, targetCategory);
 
                 spotlightInput.value = '';
                 spotlightOverlay.classList.add('spotlight-hidden');
@@ -816,7 +859,9 @@ window.addEventListener('keydown', (e) => {
             e.preventDefault();
             try {
                 const sifreliKisim = girdi.replace('import:', '');
-                const cozulmusMetin = decodeURIComponent(atob(sifreliKisim).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+                const binary = atob(sifreliKisim);
+                const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+                const cozulmusMetin = new TextDecoder().decode(bytes);
 
                 const gelenKart = JSON.parse(cozulmusMetin);
                 if (!gelenKart || typeof gelenKart !== 'object' ||
@@ -840,7 +885,9 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         const anaAramaCubugu = document.getElementById('search-input');
         if (anaAramaCubugu) {
-            anaAramaCubugu.value = filtrelenmisKartlar[seciliIndeks] ? filtrelenmisKartlar[seciliIndeks].title : girdi;
+            anaAramaCubugu.value = seciliIndeks >= 0 && filtrelenmisKartlar[seciliIndeks]
+                ? filtrelenmisKartlar[seciliIndeks].title
+                : girdi;
             if (typeof searchSnips === 'function') searchSnips();
         }
 
@@ -877,12 +924,19 @@ function guncelleSpotlightQuickLook() {
 // 💾 JSON Dışa Aktarma (Export) - Çift tıklama korumalı
 window.exportCodeSnipData = async function () {
     try {
-        const localData = localStorage.getItem('all_snippets_data');
-        if (!localData || localData === '[]') {
+        const snippets = readJsonStorage('all_snippets_data', []);
+        if (snippets.length === 0) {
             alert(currentLang === 'tr' ? 'Yedeklenecek herhangi bir kod veya prompt bulunamadı!' : 'No snippets found to backup!');
             return;
         }
-        const result = await window.codeSnipAPI.exportData(localData);
+        const backup = {
+            version: 1,
+            snippets,
+            categories: readJsonStorage('codesnip_categories', []),
+            settings: readJsonStorage('app_settings', null),
+            notes: localStorage.getItem('codesnip_notes') || ''
+        };
+        const result = await window.codeSnipAPI.exportData(JSON.stringify(backup));
         if (result && result.success) alert(result.message);
     } catch (error) {
         console.error("Export hatası:", error);
@@ -897,7 +951,8 @@ window.importCodeSnipData = async function () {
     try {
         const result = await window.codeSnipAPI.importData();
         if (result && result.success) {
-            const importedSnippets = JSON.parse(result.data);
+            const importedData = JSON.parse(result.data);
+            const importedSnippets = Array.isArray(importedData) ? importedData : importedData && importedData.snippets;
             const validBackup = Array.isArray(importedSnippets) &&
                 importedSnippets.length <= 10000 &&
                 importedSnippets.every(snippet =>
@@ -915,6 +970,15 @@ window.importCodeSnipData = async function () {
             }
 
             localStorage.setItem('all_snippets_data', JSON.stringify(importedSnippets));
+            if (!Array.isArray(importedData) && Array.isArray(importedData.categories)) {
+                localStorage.setItem('codesnip_categories', JSON.stringify(importedData.categories));
+            }
+            if (!Array.isArray(importedData) && importedData.settings && typeof importedData.settings === 'object') {
+                localStorage.setItem('app_settings', JSON.stringify(importedData.settings));
+            }
+            if (!Array.isArray(importedData) && typeof importedData.notes === 'string') {
+                localStorage.setItem('codesnip_notes', importedData.notes);
+            }
             alert(currentLang === 'tr' ? 'Verileriniz başarıyla geri yüklendi! Uygulama yenilenecektir.' : 'Data successfully restored! App will reload.');
             window.location.reload();
         } else if (result && result.message) {
@@ -927,21 +991,33 @@ window.importCodeSnipData = async function () {
 };
 
 function addCategoryProcess() {
-    const nameTr = document.getElementById('cat-name-tr').value;
+    const nameTr = document.getElementById('cat-name-tr').value.trim();
     const icon = document.getElementById('cat-icon-select').value;
 
     if (!nameTr) return;
 
     let categories = readJsonStorage('codesnip_categories', []);
+    const slugify = value => value
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('tr')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || `category-${Date.now()}`;
+    let id = slugify(nameTr);
+    let suffix = 2;
+    while (categories.some(category => category.id === id)) {
+        id = `${slugify(nameTr)}-${suffix++}`;
+    }
 
     categories.push({
-        id: nameTr.toLowerCase().replace(/\s+/g, '-'),
-        name: { tr: nameTr, en: nameTr },
+        id,
+        name: { tr: nameTr, en: nameTr, es: nameTr },
         icon: icon
     });
 
     localStorage.setItem('codesnip_categories', JSON.stringify(categories));
     document.getElementById('category-modal').style.display = 'none';
+    document.getElementById('cat-name-tr').value = '';
     renderCategories();
 }
 
@@ -951,10 +1027,28 @@ function deleteCategory(event, categoryId) {
     if (!confirm("Bu kategoriyi silmek istediğine emin misin?")) return;
 
     let categories = readJsonStorage('codesnip_categories', []);
+    if (categories.length <= 1) {
+        alert(currentLang === 'tr' ? 'En az bir kategori kalmalıdır.' : 'At least one category must remain.');
+        return;
+    }
     const updatedCategories = categories.filter(c => c.id !== categoryId);
+    const fallbackCategory = updatedCategories[0];
+
+    if (fallbackCategory) {
+        const allSnips = readJsonStorage('all_snippets_data', []);
+        let changed = false;
+        allSnips.forEach(snip => {
+            if (snip.category === categoryId) {
+                snip.category = fallbackCategory.id;
+                changed = true;
+            }
+        });
+        if (changed) localStorage.setItem('all_snippets_data', JSON.stringify(allSnips));
+    }
 
     localStorage.setItem('codesnip_categories', JSON.stringify(updatedCategories));
     renderCategories();
+    renderSnips();
 }
 
 function toggleAboutModal() {
