@@ -3,47 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b10">
-  <meta name="description" content="CodeSnip 26Q3.5. Polished. Very Polished.">
-  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/CodeSnip-DevTeam/CodeSnip/26Q3.5/icon.png">
-  <link rel="alternate icon" href="https://raw.githubusercontent.com/CodeSnip-DevTeam/CodeSnip/26Q3.5/icon.ico" type="image/x-icon">
-  <title>CodeSnip 26Q3.5 | Polished. Very Polished.</title>
+  <meta name="theme-color" content="#080a0e">
+  <meta name="description" content="CodeSnip 26Q4: a faster, resource-conscious snippet manager with Windows, macOS, and Linux builds.">
+  <link rel="canonical" href="https://mstfslm38.github.io/CodeSnip/release.html">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/CodeSnip-DevTeam/CodeSnip/main/icon.png">
+  <link rel="alternate icon" href="https://raw.githubusercontent.com/CodeSnip-DevTeam/CodeSnip/main/icon.ico" type="image/x-icon">
+  <title>CodeSnip 26Q4 | Built for every platform</title>
   <style>
     :root {
       color-scheme: dark;
-      --mint: #78f5c1;
-      --pale: #e0f2e9;
-      --sand: #f1cd8d;
-      --blue: #256ccd;
-      --slate: #5b7484;
-      --bg: #080b10;
-      --bg-soft: #0e141c;
-      --fg: #f4f8f6;
-      --muted: #a5b2b9;
-      --line: rgba(224,242,233,.13);
-      --glass: rgba(14,20,28,.68);
-      --card: linear-gradient(145deg,rgba(224,242,233,.085),rgba(91,116,132,.055));
-      --shadow: 0 24px 80px rgba(0,0,0,.24);
+      --mint: #c5ff4d;
+      --pale: #efffc2;
+      --sand: #ff875c;
+      --blue: #8290ff;
+      --slate: #8d98aa;
+      --bg: #080a0e;
+      --bg-soft: #11151d;
+      --fg: #f5f6f2;
+      --muted: #a3aab5;
+      --line: rgba(197,255,77,.16);
+      --glass: rgba(12,15,20,.78);
+      --card: linear-gradient(145deg,rgba(197,255,77,.075),rgba(130,144,255,.045) 58%,rgba(255,135,92,.035));
+      --shadow: 0 24px 80px rgba(0,0,0,.32);
     }
     html[data-theme="light"] {
       color-scheme: light;
-      --bg: #f3f7f5;
-      --bg-soft: #e8f0ec;
-      --fg: #14231e;
-      --muted: #52645d;
-      --line: rgba(37,108,205,.16);
-      --glass: rgba(243,247,245,.76);
-      --card: linear-gradient(145deg,rgba(255,255,255,.94),rgba(224,242,233,.72));
-      --shadow: 0 24px 70px rgba(37,108,205,.10);
+      --bg: #f3f5ed;
+      --bg-soft: #e9eddf;
+      --fg: #171b13;
+      --muted: #596052;
+      --line: rgba(37,48,20,.14);
+      --glass: rgba(247,249,241,.82);
+      --card: linear-gradient(145deg,rgba(255,255,255,.94),rgba(239,255,194,.58) 58%,rgba(130,144,255,.08));
+      --shadow: 0 24px 70px rgba(38,48,20,.10);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; scroll-padding-top: 105px; background: var(--bg); }
     body {
       margin: 0; color: var(--fg); background:
-        radial-gradient(ellipse 48% 28% at 50% 0%, rgba(120,245,193,.16), transparent 72%),
-        radial-gradient(ellipse 35% 34% at 0% 28%, rgba(37,108,205,.15), transparent 75%),
-        radial-gradient(ellipse 32% 34% at 100% 48%, rgba(241,205,141,.13), transparent 75%),
+        linear-gradient(rgba(130,144,255,.035) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(130,144,255,.035) 1px,transparent 1px),
+        radial-gradient(ellipse 45% 28% at 72% 5%, rgba(197,255,77,.13), transparent 72%),
+        radial-gradient(ellipse 35% 34% at 0% 32%, rgba(130,144,255,.13), transparent 75%),
+        radial-gradient(ellipse 32% 34% at 100% 52%, rgba(255,135,92,.10), transparent 75%),
         var(--bg);
+      background-size: 44px 44px,44px 44px,auto,auto,auto,auto;
       font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
       -webkit-font-smoothing: antialiased; transition: background .25s,color .25s;
     }
@@ -54,7 +58,7 @@
       position: fixed; z-index: 20; top: 14px; left: 50%; transform: translateX(-50%);
       width: min(1120px,calc(100% - 28px)); min-height: 66px; padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 18px;
-      border: 1px solid var(--line); border-radius: 22px; background: var(--glass);
+      border: 1px solid var(--line); border-radius: 18px; background: var(--glass);
       -webkit-backdrop-filter: blur(24px) saturate(165%); backdrop-filter: blur(24px) saturate(165%);
       box-shadow: var(--shadow);
     }
@@ -70,16 +74,17 @@
     }
     .tool-button:hover,.lang-select:hover { border-color:var(--mint); }
     .lang-select { max-width:76px; }
-    .hero { text-align:center; padding:190px 0 125px; }
-    .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 13px; border:1px solid rgba(120,245,193,.32); border-radius:999px; color:var(--mint); background:rgba(120,245,193,.075); font-size:.78rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+    .hero { position:relative; isolation:isolate; text-align:center; padding:190px 0 125px; }
+    .hero:before { content:"26Q4"; position:absolute; z-index:-1; top:110px; left:50%; transform:translateX(-50%); color:transparent; -webkit-text-stroke:1px rgba(197,255,77,.12); font-size:clamp(10rem,31vw,25rem); font-weight:900; letter-spacing:-.11em; line-height:1; white-space:nowrap; pointer-events:none; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 13px; border:1px solid rgba(197,255,77,.34); border-radius:999px; color:var(--mint); background:rgba(197,255,77,.075); font-size:.78rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
     .dot { width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 14px var(--mint); }
     h1 { margin:26px 0 22px; font-size:clamp(3.5rem,10vw,7.8rem); line-height:.91; letter-spacing:-.085em; }
-    .gradient-text { background:linear-gradient(100deg,var(--mint),var(--pale) 42%,var(--sand) 75%,#fff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .gradient-text { background:linear-gradient(100deg,var(--mint),#f6ffd9 38%,var(--blue) 72%,var(--sand)); -webkit-background-clip:text; background-clip:text; color:transparent; }
     .lead { max-width:720px; margin:auto; color:var(--muted); font-size:clamp(1.08rem,2.2vw,1.3rem); line-height:1.8; }
     .actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:34px; }
     .button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 20px; border-radius:14px; text-decoration:none; font-weight:750; transition:transform .2s,filter .2s; }
     .button:hover { transform:translateY(-3px); filter:brightness(1.06); }
-    .primary { color:#07130e; background:linear-gradient(110deg,var(--mint),var(--pale)); box-shadow:0 8px 30px rgba(120,245,193,.18); }
+    .primary { color:#11150b; background:linear-gradient(110deg,var(--mint),var(--pale)); box-shadow:0 8px 30px rgba(197,255,77,.18); }
     .secondary { border:1px solid var(--line); background:rgba(91,116,132,.12); }
     .hero-meta { margin-top:48px; display:flex; justify-content:center; flex-wrap:wrap; gap:28px; color:var(--muted); font-size:.86rem; }
     .hero-meta strong { color:var(--sand); }
@@ -91,11 +96,12 @@
     .section-head p,.body-copy { margin:0; color:var(--muted); line-height:1.8; }
     .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; }
     .feature,.panel,.stat {
-      border:1px solid var(--line); border-radius:24px; background:var(--card);
-      box-shadow:var(--shadow); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+      border:1px solid var(--line); border-radius:19px; background:var(--card);
+      box-shadow:var(--shadow); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
     }
-    .feature { min-height:220px; padding:29px; position:relative; overflow:hidden; }
-    .feature:after { content:""; position:absolute; width:150px; height:150px; right:-70px; bottom:-85px; border-radius:50%; background:var(--glow,var(--mint)); opacity:.13; filter:blur(10px); }
+    .feature { min-height:220px; padding:29px; position:relative; overflow:hidden; transition:transform .22s,border-color .22s,background .22s; }
+    .feature:hover { transform:translateY(-4px); border-color:rgba(197,255,77,.42); }
+    .feature:after { content:""; position:absolute; width:150px; height:150px; right:-70px; bottom:-85px; border-radius:50%; background:var(--glow,var(--mint)); opacity:.16; filter:blur(18px); pointer-events:none; }
     .feature:nth-child(2):after { --glow:var(--blue); }
     .feature:nth-child(3):after { --glow:var(--sand); }
     .feature:nth-child(4):after { --glow:var(--slate); }
@@ -104,7 +110,7 @@
     .feature p { margin:0; color:var(--muted); line-height:1.75; max-width:470px; }
     .split { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center; }
     .panel { padding:clamp(25px,4vw,42px); }
-    .panel-accent { border-color:rgba(241,205,141,.35); background:linear-gradient(135deg,rgba(241,205,141,.12),rgba(37,108,205,.07)); }
+    .panel-accent { border-color:rgba(255,135,92,.35); background:linear-gradient(135deg,rgba(255,135,92,.12),rgba(130,144,255,.08)); }
     .panel-accent h3 { color:var(--sand); font-size:1.7rem; }
     .mini-label { color:var(--blue); font-size:.75rem; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
     html[data-theme="dark"] .mini-label { color:var(--mint); }
@@ -152,7 +158,7 @@
 </head>
 <body>
   <nav class="navbar" aria-label="Main navigation">
-    <a class="brand" href="#top"><img src="https://raw.githubusercontent.com/CodeSnip-DevTeam/CodeSnip/26Q3.5/icon.png" alt=""><span>CodeSnip</span></a>
+    <a class="brand" href="#top"><img src="https://raw.githubusercontent.com/CodeSnip-DevTeam/CodeSnip/main/icon.png" alt=""><span>CodeSnip</span></a>
     <div class="nav-links">
       <a href="#highlights" data-i18n="navHighlights">Öne çıkanlar</a>
       <a href="#details" data-i18n="navDetails">Detaylar</a>
@@ -169,84 +175,84 @@
 
   <main id="top" class="wrap">
     <section class="hero">
-      <span class="pill"><span class="dot"></span><span data-i18n="releaseBadge">26Q3.5 · ŞİMDİ YAYINDA</span></span>
-      <h1>Polished.<br><span class="gradient-text">Very Polished.</span></h1>
-      <p class="lead" data-i18n="heroLead">CodeSnip 26Q3.5; daha tutarlı bir görünüm, geliştirilmiş kullanıcı deneyimi ve yeni dil desteğiyle karşında.</p>
+      <span class="pill"><span class="dot"></span><span data-i18n="releaseBadge">26Q4 · SÜRÜM ÖZETİ</span></span>
+      <h1><span data-i18n="heroTitleLine1">Every platform.</span><br><span class="gradient-text" data-i18n="heroTitleLine2">One workspace.</span></h1>
+      <p class="lead" data-i18n="heroLead">CodeSnip 26Q4 focuses on responsive rendering, lighter resource use, and practical desktop builds for Windows, macOS, and Linux.</p>
       <div class="actions">
         <a class="button primary" href="https://github.com/CodeSnip-DevTeam/CodeSnip/releases" data-i18n="releaseButton">Sürümleri keşfet</a>
         <a class="button secondary" href="https://github.com/CodeSnip-DevTeam/CodeSnip" data-i18n="repoButton">GitHub deposu</a>
       </div>
       <div class="hero-meta">
-        <span><strong>26Q3.5</strong> <span data-i18n="metaVersion">sürümü</span></span>
-        <span data-i18n="metaPolish">İnce ayar odaklı güncelleme</span>
+        <span><strong>26Q4</strong> <span data-i18n="metaVersion">26.4.0 sürümü</span></span>
+        <span data-i18n="metaPolish">Performans ve platform desteği</span>
         <span data-i18n="metaTeam">CodeSnip Development Team</span>
       </div>
     </section>
 
     <section class="section" id="highlights">
       <div class="section-head">
-        <p class="eyebrow" data-i18n="highlightsEyebrow">26Q3.5 İLE GELENLER</p>
-        <h2 data-i18n="highlightsTitle">Detaylarda fark yaratır.</h2>
-        <p data-i18n="highlightsLead">Bu sürümün odağında yepyeni bir uygulamadan çok, CodeSnip'in günlük kullanımını daha keyifli ve tutarlı hâle getiren dokunuşlar var.</p>
+        <p class="eyebrow" data-i18n="highlightsEyebrow">26Q4 ÖNE ÇIKANLAR</p>
+        <h2 data-i18n="highlightsTitle">Daha akıcı. Daha taşınabilir.</h2>
+        <p data-i18n="highlightsLead">Büyük koleksiyonlar için daha ölçülü çizim ve arama davranışı; masaüstü paketleri ise daha fazla Linux dağıtımında çalışabilecek biçimde hazırlandı.</p>
       </div>
       <div class="grid">
-        <article class="feature"><span class="number">01 / LANGUAGE</span><h3 data-i18n="feature1Title">¡Hola! İspanyolca desteği</h3><p data-i18n="feature1Text">İspanyolca çeviriler eklendi. CodeSnip artık daha fazla kullanıcıya kendi dilinde ulaşabiliyor.</p></article>
-        <article class="feature"><span class="number">02 / APPEARANCE</span><h3 data-i18n="feature2Title">Daha iyi açık tema</h3><p data-i18n="feature2Text">Renkler, kontrast, yüzeyler ve giriş bileşenleri daha dengeli ve tutarlı bir görünüm için elden geçirildi.</p></article>
-        <article class="feature"><span class="number">03 / LIQUID GLASS</span><h3 data-i18n="feature3Title">Liquid Glass dokunuşları</h3><p data-i18n="feature3Text">Şeffaflık, bulanıklık ve yüzey stillerindeki iyileştirmelerle arayüzün görsel dili geliştirildi.</p></article>
-        <article class="feature"><span class="number">04 / UI & UX</span><h3 data-i18n="feature4Title">Daha pürüzsüz deneyim</h3><p data-i18n="feature4Text">Spotlight, kartlar, pencereler ve giriş alanlarında görsel ve kullanılabilirlik iyileştirmeleri yapıldı.</p></article>
+        <article class="feature"><span class="number">01 / PERFORMANCE</span><h3 data-i18n="feature1Title">Parçalı kart çizimi</h3><p data-i18n="feature1Text">Kartlar küçük gruplar hâlinde oluşturulur; Prism yalnızca yeni eklenen kodu renklendirir.</p></article>
+        <article class="feature"><span class="number">02 / RESOURCE USE</span><h3 data-i18n="feature2Title">Daha verimli arama ve depolama</h3><p data-i18n="feature2Text">Arama kısa süreli bekletilir, görünmeyen kartlar ertelenir ve özel arka plan görselleri küçültülerek saklanır.</p></article>
+        <article class="feature"><span class="number">03 / MACOS</span><h3 data-i18n="feature3Title">Evrensel macOS paketleri</h3><p data-i18n="feature3Text">Apple Silicon ve Intel Mac'ler için universal DMG, ZIP ve PKG paketleri.</p></article>
+        <article class="feature"><span class="number">04 / LINUX</span><h3 data-i18n="feature4Title">Daha geniş Linux desteği</h3><p data-i18n="feature4Text">AppImage, DEB, RPM ve genel amaçlı tar.gz paketleri; Slackware ve Gentoo dahil olmak üzere farklı dağıtımları destekler.</p></article>
       </div>
     </section>
 
     <section class="section split" id="details">
       <div>
-        <p class="eyebrow" data-i18n="designEyebrow">TASARIM FELSEFESİ</p>
-        <h2 data-i18n="designTitle">Her pikselin bir amacı var.</h2>
-        <p class="body-copy" data-i18n="designText">26Q3.5, arayüzün farklı bölümlerini aynı tasarım dilinde buluşturmaya odaklanıyor. Daha dengeli renkler, daha anlaşılır yüzeyler ve daha özenli etkileşimler: küçük dokunuşlar, daha bütünlüklü bir deneyim.</p>
+        <p class="eyebrow" data-i18n="designEyebrow">PLATFORM DESTEĞİ</p>
+        <h2 data-i18n="designTitle">Dağıtımına uygun paketi seç.</h2>
+        <p class="body-copy" data-i18n="designText">Windows için kurulum sihirbazı ve taşınabilir EXE; macOS için universal DMG/ZIP/PKG; Linux için AppImage, DEB, RPM ve tar.gz hazırlanır. Slackware ve Gentoo kullanıcıları, dağıtımdan bağımsız tar.gz arşivini sistemlerindeki Electron çalışma zamanı kütüphaneleriyle kullanabilir.</p>
       </div>
       <div class="panel panel-accent">
-        <span class="mini-label" data-i18n="designCardLabel">THE POLISH UPDATE</span>
-        <h3 data-i18n="designCardTitle">Az ama yerinde değişiklik.</h3>
-        <p class="body-copy" data-i18n="designCardText">Bu sürüm büyük bir özellik listesi sunmaya çalışmıyor. Bunun yerine var olan deneyimi iyileştiriyor ve CodeSnip'in temel hissini daha tutarlı hâle getiriyor.</p>
+        <span class="mini-label" data-i18n="designCardLabel">LINUX · SLACKWARE · GENTOO</span>
+        <h3 data-i18n="designCardTitle">Distro bağımsız arşiv.</h3>
+        <p class="body-copy" data-i18n="designCardText">tar.gz arşivini çıkarın ve CodeSnip başlatıcısını çalıştırın. Gerekli GTK, NSS, X11/XCB, ALSA ve grafik sürücüsü kütüphaneleri dağıtım paket yöneticinizde kurulu olmalıdır.</p>
       </div>
     </section>
 
     <section class="section" id="workflow">
       <div class="section-head">
-        <p class="eyebrow" data-i18n="workflowEyebrow">SAHNE ARKASINDA</p>
-        <h2 data-i18n="workflowTitle">Sadece görünenler değil.</h2>
-        <p data-i18n="workflowLead">Kullanıcı deneyiminin yanında geliştirme sürecinde de küçük ama anlamlı bir iyileştirme var.</p>
+        <p class="eyebrow" data-i18n="workflowEyebrow">DERLEME HEDEFLERİ</p>
+        <h2 data-i18n="workflowTitle">Her platform kendi üzerinde derlenir.</h2>
+        <p data-i18n="workflowLead">CI, Windows, macOS ve Linux paketlerini ayrı uygun runner'larda derleyip doğrular; release otomatik yayımlanmaz.</p>
       </div>
       <div class="timeline">
-        <div class="timeline-item"><div class="timeline-icon">01</div><div><h3 data-i18n="work1Title">Daha akıllı Windows CI</h3><p data-i18n="work1Text">Electron Builder araçları için önbellekleme eklendi. Tekrarlanan Windows derlemelerinde kurulum adımlarındaki gereksiz işi azaltmak hedefleniyor.</p></div></div>
-        <div class="timeline-item"><div class="timeline-icon">02</div><div><h3 data-i18n="work2Title">Tutarlı arayüz</h3><p data-i18n="work2Text">Bileşenler arasındaki renk, kontrast ve yüzey farklılıkları gözden geçirildi.</p></div></div>
-        <div class="timeline-item"><div class="timeline-icon">03</div><div><h3 data-i18n="work3Title">Daha geniş erişim</h3><p data-i18n="work3Text">İspanyolca desteğiyle CodeSnip'in dil seçenekleri genişletildi.</p></div></div>
-        <div class="timeline-item"><div class="timeline-icon">04</div><div><h3 data-i18n="work4Title">İnce ayarlar</h3><p data-i18n="work4Text">Spotlight, kartlar, modallar ve giriş alanları gibi temel alanlarda kullanım iyileştirmeleri yapıldı.</p></div></div>
+        <div class="timeline-item"><div class="timeline-icon">01</div><div><h3 data-i18n="work1Title">Windows</h3><p data-i18n="work1Text">NSIS kurulum sihirbazı ve taşınabilir EXE.</p></div></div>
+        <div class="timeline-item"><div class="timeline-icon">02</div><div><h3 data-i18n="work2Title">macOS</h3><p data-i18n="work2Text">Apple Silicon ve Intel için universal DMG, ZIP ve PKG.</p></div></div>
+        <div class="timeline-item"><div class="timeline-icon">03</div><div><h3 data-i18n="work3Title">Linux</h3><p data-i18n="work3Text">AppImage, Debian/RPM paketleri ve tar.gz arşivi (x64).</p></div></div>
+        <div class="timeline-item"><div class="timeline-icon">04</div><div><h3 data-i18n="work4Title">Kaynaklar</h3><p data-i18n="work4Text">Küçük render grupları ve tekilleştirilmiş Prism çalışması, geniş koleksiyonlarda arayüz iş yükünü azaltır.</p></div></div>
       </div>
       <div class="stats">
-        <div class="stat"><strong>3</strong><span data-i18n="stat1">Web sitesinde kullanılabilen dil</span></div>
-        <div class="stat"><strong>4</strong><span data-i18n="stat2">Öne çıkan iyileştirme alanı</span></div>
-        <div class="stat"><strong>∞</strong><span data-i18n="stat3">Yazmak ve üretmek için fikir</span></div>
+        <div class="stat"><strong>4</strong><span data-i18n="stat1">Linux paket hedefi</span></div>
+        <div class="stat"><strong>2</strong><span data-i18n="stat2">Mac işlemci mimarisi, tek universal paket</span></div>
+        <div class="stat"><strong>3</strong><span data-i18n="stat3">Desteklenen masaüstü işletim sistemi ailesi</span></div>
       </div>
     </section>
 
     <section class="section">
       <div class="quote">
-        <p class="gradient-text" data-i18n="quote">Daha pürüzsüz. Daha tutarlı. Daha CodeSnip.</p>
-        <span data-i18n="quoteCaption">26Q3.5 · Polished. Very Polished.</span>
+        <p class="gradient-text" data-i18n="quote">Daha akıcı. Daha taşınabilir. Daha CodeSnip.</p>
+        <span data-i18n="quoteCaption">26Q4 · Performans ve platform desteği</span>
       </div>
     </section>
 
     <section class="cta" id="about">
       <p class="eyebrow" data-i18n="ctaEyebrow">ŞİMDİ SIRA SENDE</p>
       <h2 data-i18n="ctaTitle">Üretmeye devam et.</h2>
-      <p class="lead" data-i18n="ctaText">Yeni sürümü keşfet, fikirlerini koda dönüştür ve bir sonraki projene başla.</p>
+      <p class="lead" data-i18n="ctaText">Paketler yayımlandığında GitHub Releases sayfasından işletim sistemine uygun olanı indir.</p>
       <div class="actions">
         <a class="button primary" href="https://github.com/CodeSnip-DevTeam/CodeSnip/releases" data-i18n="ctaButton">CodeSnip'i keşfet</a>
       </div>
     </section>
 
     <footer>
-      <span data-i18n="footerCopyright">© CodeSnip Development Team · 26Q3.5</span>
+      <span data-i18n="footerCopyright">© CodeSnip Development Team · 26Q4</span>
       <div class="footer-links">
         <a href="https://github.com/CodeSnip-DevTeam/CodeSnip" data-i18n="footerRepo">GitHub deposu</a>
         <a href="https://github.com/CodeSnip-DevTeam/CodeSnip/releases" data-i18n="footerReleases">Sürümler</a>
@@ -258,66 +264,69 @@
     const translations = {
       tr: {
         navHighlights:"Öne çıkanlar",navDetails:"Detaylar",navWorkflow:"Geliştirme",navAbout:"Hakkında",
-        releaseBadge:"26Q3.5 · ŞİMDİ YAYINDA",heroLead:"CodeSnip 26Q3.5; daha tutarlı bir görünüm, geliştirilmiş kullanıcı deneyimi ve yeni dil desteğiyle karşında.",
-        releaseButton:"Sürümleri keşfet",repoButton:"GitHub deposu",metaVersion:"sürümü",metaPolish:"İnce ayar odaklı güncelleme",metaTeam:"CodeSnip Development Team",
-        highlightsEyebrow:"26Q3.5 İLE GELENLER",highlightsTitle:"Detaylarda fark yaratır.",highlightsLead:"Bu sürümün odağında yepyeni bir uygulamadan çok, CodeSnip'in günlük kullanımını daha keyifli ve tutarlı hâle getiren dokunuşlar var.",
-        feature1Title:"¡Hola! İspanyolca desteği",feature1Text:"İspanyolca çeviriler eklendi. CodeSnip artık daha fazla kullanıcıya kendi dilinde ulaşabiliyor.",
-        feature2Title:"Daha iyi açık tema",feature2Text:"Renkler, kontrast, yüzeyler ve giriş bileşenleri daha dengeli ve tutarlı bir görünüm için elden geçirildi.",
-        feature3Title:"Liquid Glass dokunuşları",feature3Text:"Şeffaflık, bulanıklık ve yüzey stillerindeki iyileştirmelerle arayüzün görsel dili geliştirildi.",
-        feature4Title:"Daha pürüzsüz deneyim",feature4Text:"Spotlight, kartlar, pencereler ve giriş alanlarında görsel ve kullanılabilirlik iyileştirmeleri yapıldı.",
-        designEyebrow:"TASARIM FELSEFESİ",designTitle:"Her pikselin bir amacı var.",designText:"26Q3.5, arayüzün farklı bölümlerini aynı tasarım dilinde buluşturmaya odaklanıyor. Daha dengeli renkler, daha anlaşılır yüzeyler ve daha özenli etkileşimler: küçük dokunuşlar, daha bütünlüklü bir deneyim.",
-        designCardLabel:"THE POLISH UPDATE",designCardTitle:"Az ama yerinde değişiklik.",designCardText:"Bu sürüm büyük bir özellik listesi sunmaya çalışmıyor. Bunun yerine var olan deneyimi iyileştiriyor ve CodeSnip'in temel hissini daha tutarlı hâle getiriyor.",
-        workflowEyebrow:"SAHNE ARKASINDA",workflowTitle:"Sadece görünenler değil.",workflowLead:"Kullanıcı deneyiminin yanında geliştirme sürecinde de küçük ama anlamlı bir iyileştirme var.",
-        work1Title:"Daha akıllı Windows CI",work1Text:"Electron Builder araçları için önbellekleme eklendi. Tekrarlanan Windows derlemelerinde kurulum adımlarındaki gereksiz işi azaltmak hedefleniyor.",
-        work2Title:"Tutarlı arayüz",work2Text:"Bileşenler arasındaki renk, kontrast ve yüzey farklılıkları gözden geçirildi.",
-        work3Title:"Daha geniş erişim",work3Text:"İspanyolca desteğiyle CodeSnip'in dil seçenekleri genişletildi.",
-        work4Title:"İnce ayarlar",work4Text:"Spotlight, kartlar, modallar ve giriş alanları gibi temel alanlarda kullanım iyileştirmeleri yapıldı.",
-        stat1:"Web sitesinde kullanılabilen dil",stat2:"Öne çıkan iyileştirme alanı",stat3:"Yazmak ve üretmek için fikir",
-        quote:"Daha pürüzsüz. Daha tutarlı. Daha CodeSnip.",quoteCaption:"26Q3.5 · Polished. Very Polished.",
-        ctaEyebrow:"ŞİMDİ SIRA SENDE",ctaTitle:"Üretmeye devam et.",ctaText:"Yeni sürümü keşfet, fikirlerini koda dönüştür ve bir sonraki projene başla.",ctaButton:"CodeSnip'i keşfet",
-        footerCopyright:"© CodeSnip Development Team · 26Q3.5",footerRepo:"GitHub deposu",footerReleases:"Sürümler"
+        heroTitleLine1:"Her platform.",heroTitleLine2:"Tek çalışma alanı.",
+        releaseBadge:"26Q4 · SÜRÜM ÖZETİ",heroLead:"CodeSnip 26Q4; duyarlı çizim, daha verimli kaynak kullanımı ve Windows, macOS ve Linux için pratik masaüstü paketlerine odaklanıyor.",
+        releaseButton:"Sürümleri keşfet",repoButton:"GitHub deposu",metaVersion:"26.4.0 sürümü",metaPolish:"Performans ve platform desteği",metaTeam:"CodeSnip Development Team",
+        highlightsEyebrow:"26Q4 ÖNE ÇIKANLAR",highlightsTitle:"Daha akıcı. Daha taşınabilir.",highlightsLead:"Büyük koleksiyonlar için daha ölçülü çizim ve arama davranışı; masaüstü paketleri ise daha fazla Linux dağıtımında çalışabilecek biçimde hazırlandı.",
+        feature1Title:"Parçalı kart çizimi",feature1Text:"Kartlar küçük gruplar hâlinde oluşturulur; Prism yalnızca yeni eklenen kodu renklendirir.",
+        feature2Title:"Daha verimli arama ve depolama",feature2Text:"Arama kısa süreli bekletilir, görünmeyen kartlar ertelenir ve özel arka plan görselleri küçültülerek saklanır.",
+        feature3Title:"Evrensel macOS paketleri",feature3Text:"Apple Silicon ve Intel Mac'ler için universal DMG, ZIP ve PKG paketleri.",
+        feature4Title:"Daha geniş Linux desteği",feature4Text:"AppImage, DEB, RPM ve genel amaçlı tar.gz paketleri; Slackware ve Gentoo dahil olmak üzere farklı dağıtımları destekler.",
+        designEyebrow:"PLATFORM DESTEĞİ",designTitle:"Dağıtımına uygun paketi seç.",designText:"Windows için kurulum sihirbazı ve taşınabilir EXE; macOS için universal DMG/ZIP/PKG; Linux için AppImage, DEB, RPM ve tar.gz hazırlanır. Slackware ve Gentoo kullanıcıları, dağıtımdan bağımsız tar.gz arşivini sistemlerindeki Electron çalışma zamanı kütüphaneleriyle kullanabilir.",
+        designCardLabel:"LINUX · SLACKWARE · GENTOO",designCardTitle:"Distro bağımsız arşiv.",designCardText:"tar.gz arşivini çıkarın ve CodeSnip başlatıcısını çalıştırın. Gerekli GTK, NSS, X11/XCB, ALSA ve grafik sürücüsü kütüphaneleri dağıtım paket yöneticinizde kurulu olmalıdır.",
+        workflowEyebrow:"DERLEME HEDEFLERİ",workflowTitle:"Her platform kendi üzerinde derlenir.",workflowLead:"CI, Windows, macOS ve Linux paketlerini ayrı uygun runner'larda derleyip doğrular; release otomatik yayımlanmaz.",
+        work1Title:"Windows",work1Text:"NSIS kurulum sihirbazı ve taşınabilir EXE.",
+        work2Title:"macOS",work2Text:"Apple Silicon ve Intel için universal DMG, ZIP ve PKG.",
+        work3Title:"Linux",work3Text:"AppImage, Debian/RPM paketleri ve tar.gz arşivi (x64).",
+        work4Title:"Kaynaklar",work4Text:"Küçük render grupları ve tekilleştirilmiş Prism çalışması, geniş koleksiyonlarda arayüz iş yükünü azaltır.",
+        stat1:"Linux paket hedefi",stat2:"Mac işlemci mimarisi, tek universal paket",stat3:"Desteklenen masaüstü işletim sistemi ailesi",
+        quote:"Daha akıcı. Daha taşınabilir. Daha CodeSnip.",quoteCaption:"26Q4 · Performans ve platform desteği",
+        ctaEyebrow:"ŞİMDİ SIRA SENDE",ctaTitle:"Üretmeye devam et.",ctaText:"Paketler yayımlandığında GitHub Releases sayfasından işletim sistemine uygun olanı indir.",ctaButton:"CodeSnip'i keşfet",
+        footerCopyright:"© CodeSnip Development Team · 26Q4",footerRepo:"GitHub deposu",footerReleases:"Sürümler"
       },
       en: {
         navHighlights:"Highlights",navDetails:"Details",navWorkflow:"Under the hood",navAbout:"About",
-        releaseBadge:"26Q3.5 · OUT NOW",heroLead:"CodeSnip 26Q3.5 is here with a more consistent look, a refined user experience, and expanded language support.",
-        releaseButton:"Explore releases",repoButton:"GitHub repository",metaVersion:"release",metaPolish:"A refinement-focused update",metaTeam:"CodeSnip Development Team",
-        highlightsEyebrow:"WHAT'S NEW IN 26Q3.5",highlightsTitle:"The difference is in the details.",highlightsLead:"Rather than reinventing the app, this release focuses on thoughtful refinements that make CodeSnip more enjoyable and consistent every day.",
-        feature1Title:"¡Hola! Spanish support",feature1Text:"Spanish translations have arrived, making CodeSnip accessible to more people in their own language.",
-        feature2Title:"A better light theme",feature2Text:"Colors, contrast, surfaces, and input elements have been refined for a more balanced and consistent appearance.",
-        feature3Title:"Liquid Glass refinements",feature3Text:"Refined transparency, blur, and surface styling bring a more cohesive visual language to the interface.",
-        feature4Title:"A smoother experience",feature4Text:"Visual and usability improvements across Spotlight, cards, dialogs, and input fields.",
-        designEyebrow:"DESIGN PHILOSOPHY",designTitle:"Every pixel has a purpose.",designText:"26Q3.5 brings different parts of the interface closer together through a shared design language. More balanced colors, clearer surfaces, and more thoughtful interactions: small details that create a more cohesive experience.",
-        designCardLabel:"THE POLISH UPDATE",designCardTitle:"Fewer changes. Better details.",designCardText:"This release isn't trying to deliver a huge list of new features. Instead, it improves the experience that is already there and makes the core feel of CodeSnip more consistent.",
-        workflowEyebrow:"BEHIND THE SCENES",workflowTitle:"More than what meets the eye.",workflowLead:"Alongside the user-facing refinements, there's also a small but meaningful improvement to the development workflow.",
-        work1Title:"Smarter Windows CI",work1Text:"Caching for Electron Builder tools has been added, aiming to reduce repeated setup work in Windows builds.",
-        work2Title:"A consistent interface",work2Text:"Color, contrast, and surface differences between components have been reviewed and refined.",
-        work3Title:"Wider reach",work3Text:"Spanish support expands the language options available in CodeSnip.",
-        work4Title:"Finishing touches",work4Text:"Usability refinements have been made to key areas such as Spotlight, cards, modals, and input fields.",
-        stat1:"Languages available on this website",stat2:"Highlighted improvement areas",stat3:"Ideas to write and create",
-        quote:"Smoother. More consistent. More CodeSnip.",quoteCaption:"26Q3.5 · Polished. Very Polished.",
-        ctaEyebrow:"YOUR NEXT MOVE",ctaTitle:"Keep creating.",ctaText:"Explore the release, turn your ideas into code, and start your next project.",ctaButton:"Explore CodeSnip",
-        footerCopyright:"© CodeSnip Development Team · 26Q3.5",footerRepo:"GitHub repository",footerReleases:"Releases"
+        heroTitleLine1:"Every platform.",heroTitleLine2:"One workspace.",
+        releaseBadge:"26Q4 · RELEASE OVERVIEW",heroLead:"CodeSnip 26Q4 focuses on responsive rendering, lighter resource use, and practical desktop builds for Windows, macOS, and Linux.",
+        releaseButton:"Explore releases",repoButton:"GitHub repository",metaVersion:"version 26.4.0",metaPolish:"Performance and platform support",metaTeam:"CodeSnip Development Team",
+        highlightsEyebrow:"26Q4 HIGHLIGHTS",highlightsTitle:"Smoother. More portable.",highlightsLead:"More measured rendering and search for large collections; desktop packages are prepared to work across a wider range of Linux distributions.",
+        feature1Title:"Batched card rendering",feature1Text:"Cards are built in small groups, and Prism highlights only newly added code.",
+        feature2Title:"Lean search and storage",feature2Text:"Search is debounced, off-screen cards are deferred, and custom background images are compressed before storage.",
+        feature3Title:"Universal macOS packages",feature3Text:"Universal DMG, ZIP, and PKG packages support Apple Silicon and Intel Macs.",
+        feature4Title:"Broader Linux support",feature4Text:"AppImage, DEB, RPM, and generic tar.gz packages cover multiple distributions, including Slackware and Gentoo.",
+        designEyebrow:"PLATFORM SUPPORT",designTitle:"Choose the package for your system.",designText:"Windows gets an NSIS setup wizard and portable EXE; macOS gets universal DMG/ZIP/PKG; Linux gets AppImage, DEB, RPM, and tar.gz. Slackware and Gentoo users can use the distribution-agnostic tar.gz archive with the Electron runtime libraries installed on their system.",
+        designCardLabel:"LINUX · SLACKWARE · GENTOO",designCardTitle:"A distribution-agnostic archive.",designCardText:"Extract the tar.gz archive and run the CodeSnip launcher. The system needs the required GTK, NSS, X11/XCB, ALSA, and graphics-driver libraries from its package manager.",
+        workflowEyebrow:"BUILD TARGETS",workflowTitle:"Each platform builds on its native runner.",workflowLead:"CI builds and verifies Windows, macOS, and Linux packages on suitable runners; it does not publish a release automatically.",
+        work1Title:"Windows",work1Text:"NSIS setup wizard and portable EXE.",
+        work2Title:"macOS",work2Text:"Universal DMG, ZIP, and PKG for Apple Silicon and Intel.",
+        work3Title:"Linux",work3Text:"AppImage, DEB/RPM packages, and tar.gz archive (x64).",
+        work4Title:"Resources",work4Text:"Small render batches and targeted Prism highlighting reduce interface work for large collections.",
+        stat1:"Linux package targets",stat2:"Mac CPU architectures in one universal package",stat3:"Desktop operating system families",
+        quote:"Smoother. More portable. More CodeSnip.",quoteCaption:"26Q4 · Performance and platform support",
+        ctaEyebrow:"YOUR NEXT MOVE",ctaTitle:"Keep creating.",ctaText:"When packages are published, get the one for your operating system from GitHub Releases.",ctaButton:"Explore CodeSnip",
+        footerCopyright:"© CodeSnip Development Team · 26Q4",footerRepo:"GitHub repository",footerReleases:"Releases"
       },
       es: {
         navHighlights:"Novedades",navDetails:"Detalles",navWorkflow:"Desarrollo",navAbout:"Acerca de",
-        releaseBadge:"26Q3.5 · YA DISPONIBLE",heroLead:"CodeSnip 26Q3.5 llega con una apariencia más coherente, una experiencia de usuario mejorada y más opciones de idioma.",
-        releaseButton:"Explorar versiones",repoButton:"Repositorio de GitHub",metaVersion:"versión",metaPolish:"Una actualización centrada en los detalles",metaTeam:"CodeSnip Development Team",
-        highlightsEyebrow:"NOVEDADES DE 26Q3.5",highlightsTitle:"La diferencia está en los detalles.",highlightsLead:"En lugar de reinventar la aplicación, esta versión se centra en pequeños refinamientos que hacen que CodeSnip sea más agradable y coherente en el día a día.",
-        feature1Title:"¡Hola! Soporte en español",feature1Text:"Se han añadido traducciones al español para que más personas puedan utilizar CodeSnip en su propio idioma.",
-        feature2Title:"Un tema claro mejorado",feature2Text:"Se han ajustado los colores, el contraste, las superficies y los campos de entrada para lograr una apariencia más equilibrada.",
-        feature3Title:"Mejoras de Liquid Glass",feature3Text:"Los ajustes de transparencia, desenfoque y superficies aportan un lenguaje visual más coherente a la interfaz.",
-        feature4Title:"Una experiencia más fluida",feature4Text:"Mejoras visuales y de usabilidad en Spotlight, tarjetas, ventanas y campos de entrada.",
-        designEyebrow:"FILOSOFÍA DE DISEÑO",designTitle:"Cada píxel tiene un propósito.",designText:"26Q3.5 busca unificar distintas partes de la interfaz mediante un lenguaje de diseño compartido. Colores más equilibrados, superficies más claras e interacciones más cuidadas: pequeños detalles que crean una experiencia más coherente.",
-        designCardLabel:"THE POLISH UPDATE",designCardTitle:"Menos cambios, mejores detalles.",designCardText:"Esta versión no intenta ofrecer una enorme lista de funciones nuevas. En su lugar, mejora la experiencia existente y hace que la esencia de CodeSnip sea más coherente.",
-        workflowEyebrow:"ENTRE BASTIDORES",workflowTitle:"Más allá de lo que se ve.",workflowLead:"Además de las mejoras para los usuarios, también hay un pequeño pero importante avance en el flujo de desarrollo.",
-        work1Title:"CI de Windows más inteligente",work1Text:"Se ha añadido caché para las herramientas de Electron Builder con el objetivo de reducir tareas repetidas en las compilaciones de Windows.",
-        work2Title:"Una interfaz coherente",work2Text:"Se han revisado las diferencias de color, contraste y superficies entre los componentes.",
-        work3Title:"Mayor alcance",work3Text:"El soporte en español amplía las opciones de idioma disponibles en CodeSnip.",
-        work4Title:"Últimos retoques",work4Text:"Se han mejorado la usabilidad de áreas clave como Spotlight, tarjetas, ventanas modales y campos de entrada.",
-        stat1:"Idiomas disponibles en este sitio",stat2:"Áreas de mejora destacadas",stat3:"Ideas para escribir y crear",
-        quote:"Más fluido. Más coherente. Más CodeSnip.",quoteCaption:"26Q3.5 · Polished. Very Polished.",
-        ctaEyebrow:"AHORA TE TOCA A TI",ctaTitle:"Sigue creando.",ctaText:"Explora la versión, convierte tus ideas en código y empieza tu próximo proyecto.",ctaButton:"Descubre CodeSnip",
-        footerCopyright:"© CodeSnip Development Team · 26Q3.5",footerRepo:"Repositorio de GitHub",footerReleases:"Versiones"
+        heroTitleLine1:"Todas las plataformas.",heroTitleLine2:"Un solo espacio.",
+        releaseBadge:"26Q4 · RESUMEN DE LA VERSIÓN",heroLead:"CodeSnip 26Q4 se centra en una interfaz más ágil, un menor uso de recursos y paquetes de escritorio prácticos para Windows, macOS y Linux.",
+        releaseButton:"Explorar versiones",repoButton:"Repositorio de GitHub",metaVersion:"versión 26.4.0",metaPolish:"Rendimiento y compatibilidad",metaTeam:"CodeSnip Development Team",
+        highlightsEyebrow:"NOVEDADES DE 26Q4",highlightsTitle:"Más ágil. Más portátil.",highlightsLead:"El renderizado y la búsqueda se optimizan para colecciones grandes; los paquetes de escritorio se preparan para más distribuciones de Linux.",
+        feature1Title:"Renderizado por lotes",feature1Text:"Las tarjetas se crean en grupos pequeños y Prism resalta solo el código recién añadido.",
+        feature2Title:"Búsqueda y almacenamiento eficientes",feature2Text:"La búsqueda se retrasa brevemente, las tarjetas fuera de pantalla se posponen y las imágenes de fondo se comprimen antes de guardarse.",
+        feature3Title:"Paquetes universales para macOS",feature3Text:"Paquetes DMG, ZIP y PKG universales para Mac con Apple Silicon e Intel.",
+        feature4Title:"Más compatibilidad con Linux",feature4Text:"AppImage, DEB, RPM y tar.gz genérico para varias distribuciones, incluidas Slackware y Gentoo.",
+        designEyebrow:"COMPATIBILIDAD",designTitle:"Elige el paquete para tu sistema.",designText:"Windows ofrece un instalador NSIS y un EXE portátil; macOS, un DMG/ZIP/PKG universal; Linux, AppImage, DEB, RPM y tar.gz. En Slackware y Gentoo se puede usar el archivo tar.gz independiente de la distribución con las bibliotecas de ejecución de Electron instaladas.",
+        designCardLabel:"LINUX · SLACKWARE · GENTOO",designCardTitle:"Un archivo independiente de la distribución.",designCardText:"Extrae el tar.gz y ejecuta el iniciador de CodeSnip. El sistema debe tener las bibliotecas GTK, NSS, X11/XCB, ALSA y los controladores gráficos requeridos.",
+        workflowEyebrow:"OBJETIVOS DE COMPILACIÓN",workflowTitle:"Cada plataforma se compila en su propio runner.",workflowLead:"CI compila y verifica los paquetes de Windows, macOS y Linux en runners adecuados; no publica versiones automáticamente.",
+        work1Title:"Windows",work1Text:"Instalador NSIS y EXE portátil.",
+        work2Title:"macOS",work2Text:"DMG, ZIP y PKG universales para Apple Silicon e Intel.",
+        work3Title:"Linux",work3Text:"AppImage, paquetes DEB/RPM y archivo tar.gz (x64).",
+        work4Title:"Recursos",work4Text:"Los lotes pequeños y el resaltado selectivo con Prism reducen el trabajo de la interfaz en colecciones grandes.",
+        stat1:"Formatos de paquete para Linux",stat2:"Arquitecturas de Mac en un paquete universal",stat3:"Familias de sistemas de escritorio compatibles",
+        quote:"Más ágil. Más portátil. Más CodeSnip.",quoteCaption:"26Q4 · Rendimiento y compatibilidad",
+        ctaEyebrow:"TU SIGUIENTE PASO",ctaTitle:"Sigue creando.",ctaText:"Cuando se publiquen los paquetes, descarga el adecuado desde GitHub Releases.",ctaButton:"Descubre CodeSnip",
+        footerCopyright:"© CodeSnip Development Team · 26Q4",footerRepo:"Repositorio de GitHub",footerReleases:"Versiones"
       }
     };
 
@@ -341,7 +350,7 @@
       themeButton.textContent = theme === "dark" ? "☀︎" : "☾";
       themeButton.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.content = theme === "dark" ? "#080b10" : "#f3f7f5";
+      if (metaTheme) metaTheme.content = theme === "dark" ? "#080a0e" : "#f3f5ed";
       try { localStorage.setItem("codesnip-site-theme", theme); } catch (_) {}
     }
 

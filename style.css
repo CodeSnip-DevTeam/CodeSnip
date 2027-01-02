@@ -3,10 +3,7 @@
 }
 
 body {
-    /* Eski rengi yedek olarak tuttuk, hemen arkasına resmi bağlıyoruz */
-    background: #0f141c url('abstract.png') no-repeat center center fixed;
-    background-size: cover;
-    /* Resmi ekrana tam yayar, boşluk bırakmaz */
+    background: #0f141c;
 
     color: #f5f6f9;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -52,6 +49,15 @@ body.liquid-glass::before {
 
     user-select: none;
     z-index: 9999;
+}
+
+html.platform-macos .electron-titlebar {
+    padding-left: 80px;
+    background-color: transparent;
+}
+
+html.platform-macos .window-controls {
+    display: none;
 }
 
 /* Pencereyi sürüklenebilir yapan alan */
@@ -186,6 +192,8 @@ header h2 {
     border: 1px solid rgba(255, 255, 255, 0.06);
 
     transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s, border-color 0.3s;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 280px;
 }
 
 /* Karta Yaklaştığında (Hover) Cam Parlaması Efekti */

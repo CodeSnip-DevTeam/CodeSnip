@@ -1,17 +1,41 @@
-name: CodeSnip Release
+name: Build CodeSnip Release Assets
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    name: Build and Release CodeSnip
-    runs-on: windows-latest
+  build:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            runner: windows-latest
+            script: dist:win
+            formats: '.exe:2'
+            artifact: dist/*.exe
+          - platform: macOS-universal
+            runner: macos-latest
+            script: dist:mac
+            formats: '.dmg:1,.zip:1,.pkg:1'
+            artifact: |
+              dist/*.dmg
+              dist/*.zip
+              dist/*.pkg
+          - platform: Linux-x64
+            runner: ubuntu-latest
+            script: dist:linux
+            formats: '.AppImage:1,.deb:1,.rpm:1,.tar.gz:1'
+            artifact: |
+              dist/*.AppImage
+              dist/*.deb
+              dist/*.rpm
+              dist/*.tar.gz
 
     steps:
       - name: Checkout repository
@@ -20,22 +44,35 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.12
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --include=dev
 
-      - name: Build Windows application
-        run: npm run dist:win
-
-      - name: Create GitHub Release
-        shell: pwsh
+      - name: Build application
+        run: npm run ${{ matrix.script }}
         env:
-          GH_TOKEN: ${{ github.token }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Verify expected package formats
+        shell: bash
         run: |
-          $assets = Get-ChildItem -Path dist -Filter *.exe | ForEach-Object { $_.FullName }
-          if (-not $assets) {
-            throw 'No Windows executable was produced.'
-          }
-          gh release create "${{ github.ref_name }}" $assets --generate-notes --title "CodeSnip ${{ github.ref_name }}"
+          set -euo pipefail
+          IFS=',' read -ra formats <<< "${{ matrix.formats }}"
+          for format in "${formats[@]}"; do
+            suffix="${format%:*}"
+            count="${format##*:}"
+            actual="$(find dist -maxdepth 1 -type f -iname "*${suffix}" | wc -l)"
+            if [[ "$actual" -lt "$count" ]]; then
+              echo "Missing package format: ${suffix} (found ${actual}, expected at least ${count})"
+              exit 1
+            fi
+          done
+
+      - name: Upload release asset artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeSnip-${{ matrix.platform }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error

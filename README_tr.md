@@ -1,7 +1,7 @@
 # CodeSnip | Yeni Nesil Kod ve Prompt Yöneticisi
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Sürüm-26Q3.5-00ADB5?style=for-the-badge" alt="Sürüm 26Q3.5">
+  <img src="https://img.shields.io/badge/Sürüm-26Q4-00ADB5?style=for-the-badge" alt="Sürüm 26Q4">
   <img src="https://img.shields.io/static/v1?label=Geli%C5%9Ftirme&message=Electron&color=47848F&style=for-the-badge" alt="Electron ile geliştirildi">
   <img src="https://img.shields.io/static/v1?label=Lisans&message=MIT&color=green&style=for-the-badge" alt="MIT Lisansı">
 </p>
@@ -23,6 +23,12 @@
   <img width="1920" alt="CodeSnip uygulama önizlemesi" src="https://github.com/user-attachments/assets/1e01968b-ef57-46bb-a8e7-743f0b2e65e5">
 </p>
 
+<p align="center">
+  <a href="CONTRIBUTING_TR.md">Katkıda bulunma</a> ·
+  <a href="SECURITY_TR.md">Güvenlik</a> ·
+  <a href="ROADMAP_TR.md">Yol haritası</a>
+</p>
+
 ---
 
 ## Genel Bakış
@@ -42,15 +48,28 @@ Kategoriler oluşturun, koleksiyonunuzda arama yapın, kodları anında kopyalay
 - **Yerel Depolama:** Koleksiyonunuzu kendi cihazınızda saklayın.
 - **Çevrimdışı Öncelikli Tasarım:** Temel işlevler internet bağlantısı olmadan çalışacak şekilde tasarlanmıştır.
 - **Liquid Glass Arayüzü:** Sadelik ve kullanılabilirliğe odaklanan modern bir masaüstü arayüzü.
+- **Duyarlı Koleksiyonlar:** Kod parçacıkları gruplar hâlinde çizilir, Prism yalnızca yeni kodları renklendirir ve arama girişleri kısa süreli bekletilir.
+- **Çoklu Platform Derlemeleri:** Windows kurulum sihirbazı ve taşınabilir EXE, macOS universal DMG/ZIP/PKG ve Linux AppImage, DEB, RPM ve tar.gz paketleri.
 
 > [!NOTE]
 > CodeSnip, yerel veri depolama ve çevrimdışı kullanım için tasarlanmıştır. Varsa harici kaynaklara bağlı özellikler internet bağlantısı gerektirebilir.
 
 ## Kurulum
 
-### Gereksinimler
+### Hazır paketi çalıştırma
 
-- [Node.js](https://nodejs.org/) v18 veya üzeri
+İşletim sisteminize uygun paketi [GitHub Releases](https://github.com/CodeSnip-DevTeam/CodeSnip/releases) sayfasından indirin. Hazır paketler Node.js veya npm gerektirmez.
+
+- **Windows:** İsteğe bağlı kısayollar ve kurulum konumu seçimi sunan `CodeSnip-Setup-26.4.0.exe` veya kurulum gerektirmeyen taşınabilir `.exe`.
+- **macOS:** Apple Silicon ve Intel için universal `.dmg`, `.zip` veya `.pkg`. Derlemeler varsayılan olarak imzalanıp notarize edilmez; macOS bir güvenlik uyarısı gösterebilir.
+- **Linux x64:** Taşınabilir AppImage, kurulabilir `.deb` veya `.rpm`, ya da genel amaçlı `.tar.gz`.
+- **Slackware ve Gentoo:** Genel amaçlı `.tar.gz` paketini kullanın; CodeSnip'i başlatmadan önce dağıtımınızın paket yöneticisiyle Electron çalışma zamanı kütüphanelerini (GTK 3, NSS, X11/XCB, ALSA ve grafik sürücüsü kütüphaneleri) kurun.
+
+### Kaynak koddan derleme
+
+#### Gereksinimler
+
+- [Node.js](https://nodejs.org/) v22.12 veya üzeri
 - npm
 - Git
 
@@ -72,14 +91,16 @@ cd CodeSnip
 npm install
 ```
 
-### 4. Uygulamayı derleyin
+### 4. Mevcut işletim sisteminiz için derleyin
 
 ```bash
-npm run dist
+npm run dist:win       # Windows kurulum sihirbazı ve taşınabilir EXE
+npm run dist:win:setup # Yalnızca Windows kurulum sihirbazı
+npm run dist:mac    # macOS universal DMG, ZIP ve PKG
+npm run dist:linux  # Linux AppImage, DEB, RPM ve tar.gz
 ```
 
-> [!TIP]
-> Derleme komutu başarısız olursa `package.json` dosyasında tanımlanan scriptleri kontrol edin ve gerekli tüm bağımlılıkların yüklü olduğundan emin olun.
+Windows, macOS veya Linux üzerinde o sisteme uygun komutu çalıştırın. Windows derlemesi kurulum sihirbazı ve taşınabilir EXE; macOS universal DMG, ZIP ve PKG; Linux ise taşınabilir AppImage, kurulabilir DEB/RPM ve genel amaçlı tar.gz oluşturur. Derleme çıktıları `dist/` klasörüne yazılır.
 
 ## Ekran Görüntüleri
 
@@ -111,58 +132,15 @@ npm run dist
 - CSS3
 - [Node.js](https://nodejs.org/)
 
-## Yol Haritası
+## Proje belgeleri
 
-- [x] **v1.0** — İlk sürüm
-- [x] **v1.1** — Hata düzeltmeleri ve favoriler
-- [x] **26Q2 (v2.0)** — Spotlight, kod parçacığı paylaşımı ve yeniden tasarlanan Liquid Glass arayüzü
-  - [x] **26Q2.5** — JSON dışa aktarma/ içe aktarma, Spotlight iyileştirmeleri ve sürüm adlandırma güncellemesi
-- [x] **26Q3** — Linux desteği, görünüm iyileştirmeleri, özelleştirme ve kategori yönetimi
-  - [x] **26Q3.1** — Kritik hata düzeltmeleri
-  - [x] **26Q3.5** — Önemli hata düzeltmeleri, İspanyolca dil desteği, açık tema iyileştirmeleri ve görsel yenileme
-  - [ ] **26Q3.6** — Bakım güncellemeleri, hata düzeltmeleri ve kararlılık iyileştirmeleri
-- [ ] **26Q4** — Uygulama optimizasyonu, kaynak yönetimi iyileştirmeleri ve Slackware ile Gentoo dahil olmak üzere genişletilmiş macOS/Linux desteği
-- [ ] **27Q1** — Eklenti sistemi, kod önizleme, büyük performans iyileştirmeleri ve **BÜYÜK** bir sürpriz
-- [ ] **27Q2** — Geliştirici ekosisteminin genişletilmesi, Eklenti Mağazası, manuel eklenti kurulumu, Geliştirici API'si ve gelişmiş kod parçacığı düzenleme
-- [ ] **27Q3** — İsteğe bağlı bulut senkronizasyonu, cihazlar arası veri yönetimi, yerel öncelikli depolama, otomatik yedeklemeler ve senkronizasyon çakışmalarının çözümü
-- [ ] **27Q4** — Yapay zekâ entegrasyonu, yerel yapay zekâ modeli desteği, harici yapay zekâ API entegrasyonları, akıllı kod kategorilendirme ve gelişmiş prompt yönetimi
-
-> [!NOTE]
-> Yol haritası mevcut geliştirme planlarını temsil eder ve öncelikler değiştikçe güncellenebilir. İlgili sürüm yayımlanana kadar hiçbir özellik tamamlanmış veya kullanıma sunulmuş sayılmaz. Bulut senkronizasyonu ve yapay zekâ entegrasyonları isteğe bağlı olarak sunulacak şekilde tasarlanmıştır.
-
-## Katkıda Bulunma
-
-Katkılarınızı, hata bildirimlerinizi ve önerilerinizi bekliyoruz.
-
-### Hata Bildirme
-
-1. Aynı hatanın daha önce bildirilmediğinden emin olmak için mevcut [Issues](https://github.com/CodeSnip-DevTeam/CodeSnip/issues) kayıtlarını kontrol edin.
-2. Yeni bir issue oluşturun.
-3. Sorunu ve yeniden oluşturmak için gereken adımları açıkça açıklayın.
-
-### Kod Katkısı
-
-1. Depoyu Fork edin.
-2. Yeni bir özellik dalı oluşturun:
-
-   ```bash
-   git checkout -b feature/your-feature
-   ```
-
-3. Değişikliklerinizi kaydedin:
-
-   ```bash
-   git add .
-   git commit -m "Describe your changes"
-   ```
-
-4. Dalınızı GitHub'a gönderin:
-
-   ```bash
-   git push origin feature/your-feature
-   ```
-
-5. Bir Pull Request oluşturun.
+- [Katkıda bulunma rehberi](CONTRIBUTING_TR.md)
+- [Güvenlik politikası](SECURITY_TR.md)
+- [Yol haritası](ROADMAP_TR.md)
+- [English README](README.md)
+- [English contributing guide](CONTRIBUTING.md)
+- [English security policy](SECURITY.md)
+- [English roadmap](ROADMAP.md)
 
 ## Lisans
 

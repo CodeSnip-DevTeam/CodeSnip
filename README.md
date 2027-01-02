@@ -1,7 +1,7 @@
 # CodeSnip | Next-Generation Code & Prompt Manager
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-26Q3.5%20-00ADB5?style=for-the-badge" alt="Version 26Q3.5">
+  <img src="https://img.shields.io/badge/Version-26Q4-00ADB5?style=for-the-badge" alt="Version 26Q4">
   <img src="https://img.shields.io/badge/Built%20with-Electron-47848F?style=for-the-badge" alt="Built with Electron">
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
 </p>
@@ -23,6 +23,12 @@
   <img width="1920" alt="CodeSnip application preview" src="https://github.com/user-attachments/assets/1e01968b-ef57-46bb-a8e7-743f0b2e65e5">
 </p>
 
+<p align="center">
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
+
 ---
 
 ## Overview
@@ -42,15 +48,28 @@ Create categories, search your collection, copy code instantly, and share snippe
 - **Local Storage:** Store your collection on your device.
 - **Offline-Oriented Design:** Core functionality is designed to work without an internet connection.
 - **Liquid Glass Interface:** A modern desktop interface with a focus on clarity and usability.
+- **Responsive Collections:** Snippets are rendered in batches, with only new code blocks highlighted and search input debounced.
+- **Cross-Platform Builds:** A Windows setup wizard and portable executable, universal macOS DMG/ZIP/PKG, and Linux AppImage, DEB, RPM, and tar.gz packages.
 
 > [!NOTE]
 > CodeSnip is designed for local data storage and offline use. Features that depend on external resources, if any, may require an internet connection.
 
 ## Installation
 
-### Prerequisites
+### Run a packaged build
 
-- [Node.js](https://nodejs.org/) v18 or newer
+Download the package for your operating system from [GitHub Releases](https://github.com/CodeSnip-DevTeam/CodeSnip/releases). Prebuilt packages do not require Node.js or npm.
+
+- **Windows:** `CodeSnip-Setup-26.4.0.exe` for a guided install with optional shortcuts and install-location selection, or the portable `.exe` with no installation.
+- **macOS:** Universal `.dmg`, `.zip`, or `.pkg` for Apple Silicon and Intel. Builds are not signed/notarized by default, so macOS may show a security warning.
+- **Linux x64:** Portable AppImage, installable `.deb` or `.rpm`, or generic `.tar.gz`.
+- **Slackware and Gentoo:** Use the generic `.tar.gz`; install the system's Electron runtime libraries (GTK 3, NSS, X11/XCB, ALSA, and graphics-driver libraries) using the distribution's package manager before launching CodeSnip.
+
+### Build from source
+
+#### Prerequisites
+
+- [Node.js](https://nodejs.org/) v22.12 or newer
 - npm
 - Git
 
@@ -72,14 +91,16 @@ cd CodeSnip
 npm install
 ```
 
-### 4. Build the application
+### 4. Build for your current operating system
 
 ```bash
-npm run dist
+npm run dist:win    # Windows setup installer and portable EXE
+npm run dist:win:setup # Windows setup installer only
+npm run dist:mac    # macOS universal DMG, ZIP, and PKG
+npm run dist:linux  # Linux AppImage, DEB, RPM, and tar.gz
 ```
 
-> [!TIP]
-> If the build command fails, check the scripts defined in `package.json` and make sure all required dependencies are installed.
+Run the matching command on Windows, macOS, or Linux. Windows builds a setup wizard and portable EXE; macOS builds universal DMG, ZIP, and PKG packages; Linux builds portable AppImage, installable DEB/RPM packages, and a generic tar.gz archive. Build artifacts are written to `dist/`.
 
 ## Screenshots
 
@@ -111,56 +132,15 @@ npm run dist
 - CSS3
 - [Node.js](https://nodejs.org/)
 
-## Roadmap
+## Project documentation
 
-- [x] **v1.0** — Initial release
-- [x] **v1.1** — Hotfixes and favorites
-- [x] **26Q2 (v2.0)** — Spotlight, snippet sharing, and redesigned Liquid Glass interface
-  - [x] **26Q2.5** — JSON export/import, Spotlight improvements, and version naming update
-- [x] **26Q3** — Linux support, appearance improvements, customization, and category management
-  - [x] **26Q3.1** — Critical hotfixes
-  - [x] **26Q3.5** — Important bug fixes, Spanish language support, light theme improvements, and visual refresh
-  - [ ] **26Q3.6** — Maintenance updates, bug fixes and stability improvements
-- [ ] **26Q4** — Application optimization, resource management improvements, and expanded macOS/Linux support, including Slackware and Gentoo
-- [ ] **27Q1** — Plugin system, code preview, major performance improvements and a **BIG** surprise
-- [ ] **27Q2** — Developer ecosystem expansion, Plugin Marketplace, manual plugin installation, Developer API, and advanced snippet organization
-- [ ] **27Q3** — Optional cloud synchronization, cross-device data management, local-first storage, automated backups, and synchronization conflict resolution
-- [ ] **27Q4** — AI integration, local AI model support, external AI API integrations, intelligent code categorization, and advanced prompt management
-
-> [!NOTE]
-> The roadmap represents current development plans and may change as priorities evolve. Features are not considered released until the corresponding release is published. Cloud synchronization and AI integrations are intended to remain optional.
-> 
-## Contributing
-
-Contributions, bug reports, and suggestions are welcome.
-
-### Reporting a bug
-
-1. Check the existing [Issues](https://github.com/CodeSnip-DevTeam/CodeSnip/issues) to avoid duplicates.
-2. Open a new issue.
-3. Include a clear description of the problem and the steps needed to reproduce it.
-
-### Contributing code
-
-1. Fork the repository.
-2. Create a feature branch:
-
-   ```bash
-   git checkout -b feature/your-feature
-   ```
-
-   ```bash
-   git add .
-   git commit -m "Describe your changes"
-   ```
-
-5. Push your branch:
-
-   ```bash
-   git push origin feature/your-feature
-   ```
-
-6. Open a pull request.
+- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Roadmap](ROADMAP.md)
+- [Türkçe README](README_tr.md)
+- [Türkçe katkı rehberi](CONTRIBUTING_TR.md)
+- [Türkçe güvenlik politikası](SECURITY_TR.md)
+- [Türkçe yol haritası](ROADMAP_TR.md)
 
 ## License
 

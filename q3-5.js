@@ -1,4 +1,4 @@
-/* CodeSnip 26Q3.5 quality, language and visual refresh */
+/* CodeSnip 26Q4 performance and platform hotfixes */
 (function () {
   "use strict";
   const es = {
@@ -78,6 +78,9 @@
     if (search) search.placeholder = current === "es" ? "Buscar código o prompt..." : current === "en" ? "Search code or prompt..." : "Kod veya prompt ara...";
   }
 
+  let renderFrame = 0, searchTimer = 0;
+  let categoriesLanguage = null;
+  const SNIPPETS_PER_FRAME = 40;
   function safeRenderSnips() {
     const all = window.readJsonStorage("all_snippets_data", []);
     const container = document.getElementById("snip-list-container");
@@ -88,46 +91,61 @@
     const wrap = document.getElementById("setting-wrap")?.checked || false;
     const query = (document.getElementById("search-input")?.value || "").toLocaleLowerCase();
     container.replaceChildren();
-    const fragment = document.createDocumentFragment();
-    all.forEach(snip => {
-      if (!snip || typeof snip.id !== "string" || typeof snip.title !== "string" || typeof snip.category !== "string" || typeof snip.code !== "string") return;
-      if (currentCategory === "favorites" && !snip.isFavorite) return;
-      if (currentCategory !== "all" && currentCategory !== "favorites" && snip.category !== currentCategory) return;
-      const title = String(snip.title || ""), source = String(snip.code || "");
-      if (query && !title.toLocaleLowerCase().includes(query) && !source.toLocaleLowerCase().includes(query)) return;
-      const card = document.createElement("article");
-      card.className = "snip-card " + (glass ? "liquid_glass" : "no-glass") + " fade-in";
-      card.dataset.category = String(snip.category || "");
-      const header = document.createElement("div"); header.className = "snip-header";
-      const heading = document.createElement("h3"); heading.textContent = title;
-      const actions = document.createElement("div"); actions.className = "card-actions";
-      function addButton(className, label, action, tip) {
-        const button = document.createElement("button"); button.type = "button"; button.className = className;
-        button.textContent = label; button.title = tip || label; button.addEventListener("click", action); actions.appendChild(button);
-      }
-      addButton("fav-btn " + (snip.isFavorite ? "fav-active" : ""), snip.isFavorite ? "★" : "☆", () => window.toggleFavorite(snip.id), current === "es" ? "Favorito" : "Favorite");
-      addButton("share-btn", current === "es" ? "Compartir" : current === "en" ? "Share" : "Paylaş", () => window.kartiKopruyeDonustur(snip.id));
-      addButton("edit-btn", current === "es" ? "Editar" : current === "en" ? "Edit" : "Düzenle", () => window.editCard(snip.id));
-      addButton("copy-btn", current === "es" ? "Copiar" : current === "en" ? "Copy" : "Kopyala", event => window.copyCode(snip.id, event));
-      addButton("delete-btn", current === "es" ? "Eliminar" : current === "en" ? "Delete" : "Sil", () => window.deleteSnip(snip.id));
-      header.append(heading, actions);
-      let langClass = "language-none";
-      if (snip.category === "web") {
-        langClass = source.trim().startsWith("<") ? "language-html" : "language-css";
-      } else if (snip.category === "unix" || snip.category === "windows_terminal") {
-        langClass = "language-bash";
-      } else if (snip.category === "ai") {
-        langClass = "language-javascript";
-      }
-      const pre = document.createElement("pre"); pre.style.whiteSpace = wrap ? "pre-wrap" : "pre"; pre.className = langClass;
-      const code = document.createElement("code"); code.id = String(snip.id); code.style.fontSize = fontSize; code.className = langClass; code.textContent = source; pre.appendChild(code);
-      const stats = document.createElement("div"); stats.className = "code-stats";
-      stats.textContent = source.split("\n").length + " " + (current === "tr" ? "satır" : current === "es" ? "líneas" : "lines") + " · " + source.length + " " + (current === "tr" ? "karakter" : current === "es" ? "caracteres" : "characters");
-      card.append(header, pre, stats); fragment.appendChild(card);
+    const renderId = ++renderFrame;
+    const visible = all.filter(snip => {
+      if (!snip || typeof snip.id !== "string" || typeof snip.title !== "string" || typeof snip.category !== "string" || typeof snip.code !== "string") return false;
+      if (currentCategory === "favorites" && !snip.isFavorite) return false;
+      if (currentCategory !== "all" && currentCategory !== "favorites" && snip.category !== currentCategory) return false;
+      const title = snip.title.toLocaleLowerCase(), source = snip.code.toLocaleLowerCase();
+      return !query || title.includes(query) || source.includes(query);
     });
-    container.appendChild(fragment);
-    if (typeof updateBadges === "function") updateBadges(all);
-    if (typeof Prism !== "undefined") Prism.highlightAllUnder(container);
+    let index = 0;
+    function renderFrameBatch() {
+      if (renderId !== renderFrame) return;
+      const fragment = document.createDocumentFragment();
+      const end = Math.min(index + SNIPPETS_PER_FRAME, visible.length);
+      const codeNodes = [];
+      for (; index < end; index++) {
+        const snip = visible[index];
+        const title = snip.title, source = snip.code;
+        const card = document.createElement("article");
+        card.className = "snip-card " + (glass ? "liquid_glass" : "no-glass") + " fade-in";
+        card.dataset.category = snip.category;
+        const header = document.createElement("div"); header.className = "snip-header";
+        const heading = document.createElement("h3"); heading.textContent = title;
+        const actions = document.createElement("div"); actions.className = "card-actions";
+        function addButton(className, label, action, tip) {
+          const button = document.createElement("button"); button.type = "button"; button.className = className;
+          button.textContent = label; button.title = tip || label;
+          button.dataset.action = action; button.dataset.snipId = snip.id;
+          actions.appendChild(button);
+        }
+        addButton("fav-btn " + (snip.isFavorite ? "fav-active" : ""), snip.isFavorite ? "★" : "☆", "favorite", current === "es" ? "Favorito" : "Favorite");
+        addButton("share-btn", current === "es" ? "Compartir" : current === "en" ? "Share" : "Paylaş", "share");
+        addButton("edit-btn", current === "es" ? "Editar" : current === "en" ? "Edit" : "Düzenle", "edit");
+        addButton("copy-btn", current === "es" ? "Copiar" : current === "en" ? "Copy" : "Kopyala", "copy");
+        addButton("delete-btn", current === "es" ? "Eliminar" : current === "en" ? "Delete" : "Sil", "delete");
+        header.append(heading, actions);
+        let langClass = "language-none";
+        if (snip.category === "web") {
+          langClass = source.trim().startsWith("<") ? "language-html" : "language-css";
+        } else if (snip.category === "unix" || snip.category === "windows_terminal") {
+          langClass = "language-bash";
+        } else if (snip.category === "ai") {
+          langClass = "language-javascript";
+        }
+        const pre = document.createElement("pre"); pre.style.whiteSpace = wrap ? "pre-wrap" : "pre"; pre.className = langClass;
+        const code = document.createElement("code"); code.id = String(snip.id); code.style.fontSize = fontSize; code.className = langClass; code.textContent = source; pre.appendChild(code); codeNodes.push(code);
+        const stats = document.createElement("div"); stats.className = "code-stats";
+        stats.textContent = source.split("\n").length + " " + (current === "tr" ? "satır" : current === "es" ? "líneas" : "lines") + " · " + source.length + " " + (current === "tr" ? "karakter" : current === "es" ? "caracteres" : "characters");
+        card.append(header, pre, stats); fragment.appendChild(card);
+      }
+      container.appendChild(fragment);
+      if (typeof Prism !== "undefined") codeNodes.forEach(code => Prism.highlightElement(code));
+      if (index < visible.length) requestAnimationFrame(renderFrameBatch);
+      else if (typeof updateBadges === "function") updateBadges(all);
+    }
+    renderFrameBatch();
   }
 
   function removeDuplicateSettings() {
@@ -147,8 +165,14 @@
       }
       if (!category.name.es) category.name.es = category.name.en || category.name.tr || category.id;
     });
-    localStorage.setItem("codesnip_categories", JSON.stringify(categories));
-    if (typeof renderCategories === "function") renderCategories();
+    const serialized = JSON.stringify(categories);
+    if (localStorage.getItem("codesnip_categories") !== serialized) {
+      localStorage.setItem("codesnip_categories", serialized);
+    }
+    if (categoriesLanguage !== current && typeof renderCategories === "function") {
+      renderCategories();
+      categoriesLanguage = current;
+    }
   }
   function applyVisualRefresh() {
     const accent = document.getElementById("setting-theme-color");
@@ -160,6 +184,28 @@
   }
 
 
+  async function compressBackground(file) {
+    const bitmap = await createImageBitmap(file);
+    try {
+      const scale = Math.min(1, 1920 / bitmap.width, 1080 / bitmap.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d", {alpha:false});
+      if (!context) throw new Error("Background image canvas is unavailable");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Background image encoding failed")), "image/webp", .78));
+      if (blob.size > 1024 * 1024) throw new Error("Compressed background image exceeds 1 MB");
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Background image could not be read"));
+        reader.readAsDataURL(blob);
+      });
+    } finally {
+      bitmap.close();
+    }
+  }
   function installBackgroundPicker() {
     const urlInput = document.getElementById("setting-bg-image");
     if (!urlInput || document.getElementById("setting-bg-file")) return;
@@ -183,45 +229,75 @@
       const file = picker.files && picker.files[0];
       if (!file) return;
       if (!/^image\/(png|jpeg|webp|avif)$/.test(file.type) || file.size > 4 * 1024 * 1024) {
-        status.textContent = lang() === "es" ? "Usa PNG, JPG, WebP o AVIF de hasta 4 MB." : "PNG, JPG, WebP veya AVIF, en fazla 4 MB seç.";
+        status.textContent = lang() === "es" ? "Elige PNG, JPG, WebP o AVIF de hasta 4 MB."
+          : lang() === "en" ? "Choose PNG, JPG, WebP, or AVIF up to 4 MB."
+          : "PNG, JPG, WebP veya AVIF, en fazla 4 MB seç.";
         picker.value = ""; return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
+      compressBackground(file).then(dataUrl => {
         try {
-          localStorage.setItem("codesnip_custom_background", String(reader.result));
-          urlInput.value = String(reader.result);
+          localStorage.setItem("codesnip_custom_background", dataUrl);
+          urlInput.value = dataUrl;
           const type = document.getElementById("setting-bg-type"); if (type) type.value = "image";
           status.textContent = file.name;
           window.applySettings();
         } catch (error) {
-          status.textContent = lang() === "es" ? "No se pudo guardar la imagen." : "Görsel kaydedilemedi.";
+          status.textContent = lang() === "es" ? "No se pudo guardar la imagen: se alcanzó el límite de almacenamiento."
+            : lang() === "en" ? "Could not save image: storage limit reached."
+            : "Görsel kaydedilemedi: depolama sınırına ulaşıldı.";
         }
-      };
-      reader.readAsDataURL(file);
+      }).catch(error => {
+        status.textContent = error.message.includes("1 MB")
+          ? (lang() === "en" ? "Image is too large after compression (1 MB max)." : "Sıkıştırılmış görsel çok büyük (en fazla 1 MB).")
+          : (lang() === "es" ? "No se pudo procesar esta imagen."
+            : lang() === "en" ? "Could not process this image." : "Bu görsel işlenemedi.");
+        console.error("Background image processing failed:", error);
+      }).finally(() => { picker.value = ""; });
     });
     clear.addEventListener("click", () => {
       localStorage.removeItem("codesnip_custom_background");
       urlInput.value = "";
       const type = document.getElementById("setting-bg-type"); if (type) type.value = "color";
-      status.textContent = lang() === "es" ? "Imagen eliminada." : "Görsel kaldırıldı.";
+      status.textContent = lang() === "es" ? "Imagen eliminada." : lang() === "en" ? "Image removed." : "Görsel kaldırıldı.";
       window.applySettings();
     });
     const saved = localStorage.getItem("codesnip_custom_background");
-    if (saved) { urlInput.value = saved; status.textContent = lang() === "es" ? "Imagen personalizada guardada." : "Özel görsel kayıtlı."; }
+    if (saved) {
+      urlInput.value = saved;
+      status.textContent = lang() === "es" ? "Imagen personalizada guardada." : lang() === "en" ? "Custom image saved." : "Özel görsel kayıtlı.";
+    }
   }
 
+  function translateBackgroundPicker() {
+    const current = lang();
+    const choose = document.getElementById("choose-bg-image");
+    const clear = document.getElementById("clear-bg-image");
+    if (choose) choose.textContent = current === "es" ? "Elegir imagen" : current === "en" ? "Choose image" : "Görsel seç";
+    if (clear) clear.textContent = current === "es" ? "Quitar imagen" : current === "en" ? "Remove image" : "Görseli kaldır";
+  }
+
+  document.getElementById("snip-list-container")?.addEventListener("click", event => {
+    const button = event.target instanceof Element
+      ? event.target.closest("button[data-action][data-snip-id]") : null;
+    if (!button) return;
+    const {action, snipId} = button.dataset;
+    if (action === "favorite") window.toggleFavorite(snipId);
+    else if (action === "share") window.kartiKopruyeDonustur(snipId);
+    else if (action === "edit") window.editCard(snipId);
+    else if (action === "copy") window.copyCode(snipId, {currentTarget: button});
+    else if (action === "delete") window.deleteSnip(snipId);
+  });
+
+  removeDuplicateSettings();
   const originalApplySettings = window.applySettings;
   window.applySettings = function () {
     if (typeof originalApplySettings === "function") originalApplySettings();
-    applyVisualRefresh(); translateStatic(); refreshCategories(); safeRenderSnips(); installBackgroundPicker();
+    applyVisualRefresh(); translateStatic(); refreshCategories(); installBackgroundPicker(); translateBackgroundPicker();
   };
   window.renderSnips = safeRenderSnips;
-  window.searchSnips = safeRenderSnips;
-  document.addEventListener("DOMContentLoaded", () => {
-    removeDuplicateSettings(); applyVisualRefresh(); translateStatic(); refreshCategories(); safeRenderSnips(); installBackgroundPicker();
-  });
-  document.addEventListener("change", event => {
-    if (event.target?.id === "setting-lang") { translateStatic(); refreshCategories(); safeRenderSnips(); }
-  });
+  window.searchSnips = function () {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(safeRenderSnips, 90);
+  };
+  installBackgroundPicker();
 })();
