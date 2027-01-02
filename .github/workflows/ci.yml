@@ -3,22 +3,53 @@ name: CodeSnip CI
 on:
   push:
     branches:
-      - 26Q2.5
       - main
       - '26Q3*'
+      - '26Q4*'
   pull_request:
     branches:
-      - 26Q2.5
       - main
       - '26Q3*'
+      - '26Q4*'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    name: Build CodeSnip
-    runs-on: windows-latest
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            runner: windows-latest
+            script: dist:win
+            formats: '.exe:2'
+            artifact: dist/*.exe
+          - platform: macOS universal
+            runner: macos-latest
+            script: dist:mac
+            formats: '.dmg:1,.zip:1,.pkg:1'
+            artifact: |
+              dist/*.dmg
+              dist/*.zip
+              dist/*.pkg
+          - platform: Linux x64
+            runner: ubuntu-latest
+            script: dist:linux
+            formats: '.AppImage:1,.deb:1,.rpm:1,.tar.gz:1'
+            artifact: |
+              dist/*.AppImage
+              dist/*.deb
+              dist/*.rpm
+              dist/*.tar.gz
 
     steps:
       - name: Checkout repository
@@ -27,39 +58,42 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.12
           cache: npm
 
       - name: Install dependencies
         run: npm ci --include=dev
 
-      - name: Normalize Electron version
-        shell: pwsh
-        run: npm pkg set version=26.2.5
+      - name: Check JavaScript syntax
+        run: |
+          node --check main.js
+          node --check preload.js
+          node --check renderer.js
+          node --check q3-5.js
 
-      - name: Cache Electron Builder tools
-        uses: actions/cache@v4
-        with:
-          path: ~\AppData\Local\electron-builder\Cache
-          key: electron-builder-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            electron-builder-${{ runner.os }}-
-
-      - name: Build Windows application
-        run: npx electron-builder --win portable --publish never
+      - name: Build application
+        run: npm run ${{ matrix.script }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
-      - name: Verify Windows build
-        shell: pwsh
+      - name: Verify expected package formats
+        shell: bash
         run: |
-          $exe = Get-ChildItem -Path dist -Filter *.exe -ErrorAction Stop
-          if (-not $exe) { throw 'Windows executable was not produced.' }
-          $exe | Format-Table Name, Length
+          set -euo pipefail
+          IFS=',' read -ra formats <<< "${{ matrix.formats }}"
+          for format in "${formats[@]}"; do
+            suffix="${format%:*}"
+            count="${format##*:}"
+            actual="$(find dist -maxdepth 1 -type f -iname "*${suffix}" | wc -l)"
+            if [[ "$actual" -lt "$count" ]]; then
+              echo "Missing package format: ${suffix} (found ${actual}, expected at least ${count})"
+              exit 1
+            fi
+          done
 
-      - name: Upload Windows build
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CodeSnip-Windows
-          path: dist/*.exe
+          name: CodeSnip-${{ matrix.platform }}
+          path: ${{ matrix.artifact }}
           if-no-files-found: error

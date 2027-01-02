@@ -20,6 +20,28 @@ function readJsonStorage(key, fallback) {
 
 window.readJsonStorage = readJsonStorage;
 
+if (window.codeSnipAPI?.platform === 'darwin') {
+    document.documentElement.classList.add('platform-macos');
+}
+
+function copyTextFallback(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+        return document.execCommand('copy');
+    } catch (error) {
+        console.warn('CodeSnip could not copy text with the legacy clipboard API:', error);
+        return false;
+    } finally {
+        textarea.remove();
+    }
+}
+
 let currentCategory = 'all';
 let currentLang = 'tr';
 
@@ -126,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (maxBtn) maxBtn.addEventListener('click', () => window.codeSnipAPI.maximize());
     if (closeBtn) closeBtn.addEventListener('click', () => window.codeSnipAPI.close());
 
-    const allCodesBtn = document.querySelector('.sidebar-menu li:first-child');
+    const allCodesBtn = document.getElementById('nav-all');
     if (allCodesBtn) allCodesBtn.classList.add('active');
 
     // ⚡ IPC Dinleyici Bellek Temizliği (Global Spotlight)
@@ -312,12 +334,22 @@ function kartiKopruyeDonustur(id) {
 
     try {
         const jsonMetni = JSON.stringify(kartVerisi);
-        const sifreliKopru = btoa(encodeURIComponent(jsonMetni).replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode('0x' + p1)));
+        const sifreliKopru = btoa(Array.from(new TextEncoder().encode(jsonMetni), byte => String.fromCharCode(byte)).join(''));
         const tamPaylasimMetni = `import:${sifreliKopru}`;
 
-        navigator.clipboard.writeText(tamPaylasimMetni).then(() => {
-            alert(currentLang === 'tr' ? "Kod paylaşım köprüsü panoya kopyalandı! Arkadaşına gönderebilirsin." : "Code share bridge copied to clipboard!");
-        });
+        const successMessage = currentLang === 'tr'
+            ? "Kod paylaşım köprüsü panoya kopyalandı! Arkadaşına gönderebilirsin."
+            : currentLang === 'es'
+                ? "¡El código para compartir se copió al portapapeles!"
+                : "Code share bridge copied to clipboard!";
+        const copy = navigator.clipboard && navigator.clipboard.writeText
+            ? navigator.clipboard.writeText(tamPaylasimMetni).then(() => true).catch(() => copyTextFallback(tamPaylasimMetni))
+            : Promise.resolve(copyTextFallback(tamPaylasimMetni));
+        copy.then(success => alert(success
+            ? successMessage
+            : currentLang === 'tr' ? 'Paylaşım kodu panoya kopyalanamadı.'
+                : currentLang === 'es' ? 'No se pudo copiar el código para compartir.'
+                    : 'Could not copy the share code.'));
     } catch (err) {
         console.error("Paylaşım kodu oluşturulamadı:", err);
     }
@@ -325,10 +357,15 @@ function kartiKopruyeDonustur(id) {
 
 function hariciKartEkle(title, code, category) {
     let allSnips = readJsonStorage('all_snippets_data', []);
-    const newId = 'snip-' + Date.now();
+    if (allSnips.length >= 10000) {
+        alert(currentLang === 'tr' ? 'En fazla 10.000 kod parçacığı eklenebilir.' : 'You can save up to 10,000 snippets.');
+        return false;
+    }
+    const newId = `snip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     allSnips.push({ id: newId, title, category, code, isFavorite: false });
     localStorage.setItem('all_snippets_data', JSON.stringify(allSnips));
     renderSnips();
+    return true;
 }
 
 window.toggleFavorite = function (id) {
@@ -373,16 +410,20 @@ window.saveSnipAction = function () {
     const editId = document.getElementById('edit-snip-id').value;
     const title = document.getElementById('new-title').value.trim();
     const category = document.getElementById('new-category').value;
-    const code = document.getElementById('new-code').value.trim();
+    const code = document.getElementById('new-code').value;
 
-    if (!title || !code) return;
+    if (!title || !code.trim()) return;
 
     let allSnips = readJsonStorage('all_snippets_data', []);
 
     if (editId) {
         allSnips = allSnips.map(snip => snip.id === editId ? { ...snip, title, category, code } : snip);
     } else {
-        const newId = 'snip-' + Date.now();
+        if (allSnips.length >= 10000) {
+            alert(currentLang === 'tr' ? 'En fazla 10.000 kod parçacığı eklenebilir.' : 'You can save up to 10,000 snippets.');
+            return;
+        }
+        const newId = `snip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         allSnips.push({ id: newId, title, category, code, isFavorite: false });
     }
 
@@ -408,6 +449,7 @@ window.closeFormPanel = function () {
 
 window.toggleSettingsModal = function () {
     const modal = document.getElementById('settings-modal');
+    if (!modal) return;
     modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
 };
 
@@ -438,13 +480,14 @@ function applySettings() {
     const wrapEnabled = settingWrap ? settingWrap.checked : false;
 
     const glassBlur = settingGlassBlur ? settingGlassBlur.value : '16';
-    const glassOpacity = settingGlassOpacity ? settingGlassOpacity.value : '5';
-    const themeColor = settingThemeColor ? settingThemeColor.value : '#007acc';
+    const glassOpacity = settingGlassOpacity ? settingGlassOpacity.value : '16';
+    const themeColor = settingThemeColor ? settingThemeColor.value : '#256ccd';
     const bgType = settingBgType ? settingBgType.value : 'color';
-    const bgColor = settingBgColor ? settingBgColor.value : '#1e1e1e';
-    const bgImage = (settingBgImage && settingBgImage.value.trim() !== '') ? settingBgImage.value : 'abstract_beta.png';
+    const bgColor = settingBgColor ? settingBgColor.value : '#070b11';
+    const bgImage = settingBgImage ? settingBgImage.value.trim() : '';
 
-    document.body.className = theme === 'dark' ? 'dark-theme' : 'light-theme';
+    document.body.classList.toggle('dark-theme', theme === 'dark');
+    document.body.classList.toggle('light-theme', theme === 'light');
     const root = document.documentElement;
     root.style.setProperty('--theme-color', themeColor);
     root.style.setProperty('--glow-color', `${themeColor}33`);
@@ -463,7 +506,7 @@ function applySettings() {
             document.body.style.backgroundAttachment = 'fixed';
         } else {
             document.body.style.backgroundImage = 'none';
-            document.body.style.backgroundColor = '#1e1e1e';
+            document.body.style.backgroundColor = theme === 'dark' ? '#070b11' : '#e0f2e9';
         }
     } else {
         if (bgColorContainer) bgColorContainer.style.display = 'flex';
@@ -475,7 +518,7 @@ function applySettings() {
 
     const sidebar = document.querySelector('.sidebar');
     const addPanel = document.getElementById('add-form-panel');
-    const modalContent = document.querySelector('.modal-content');
+    const modalContent = document.querySelector('#settings-modal .modal-content');
 
     if (sidebar) sidebar.classList.toggle('liquid_glass', glass);
     if (addPanel) addPanel.classList.toggle('liquid_glass', glass);
@@ -501,7 +544,8 @@ function applySettings() {
 
     localStorage.setItem('app_settings', JSON.stringify({
         theme, glass, fontSize, lang, toastEnabled, wrapEnabled,
-        glassBlur, glassOpacity, themeColor, bgType, bgColor, bgImage
+        glassBlur, glassOpacity, themeColor, bgType, bgColor,
+        bgImage: bgImage.startsWith('data:image/') && localStorage.getItem('codesnip_custom_background') === bgImage ? '' : bgImage
     }));
 
     renderSnips();
@@ -513,15 +557,15 @@ function applySettings() {
 }
 
 function loadSettings() {
-    const defaultBackgroundImage = 'abstract_beta.png';
+    const defaultBackgroundImage = '';
     let saved = readJsonStorage('app_settings', null);
 
     if (!saved) {
         saved = {
             theme: 'dark', glass: true, fontSize: '14px', lang: 'tr',
             toastEnabled: true, wrapEnabled: false, glassBlur: '16',
-            glassOpacity: '5', themeColor: '#007acc', bgType: 'image',
-            bgColor: '#1e1e1e', bgImage: defaultBackgroundImage
+            glassOpacity: '16', themeColor: '#256ccd', bgType: 'color',
+            bgColor: '#070b11', bgImage: ''
         };
         localStorage.setItem('app_settings', JSON.stringify(saved));
     }
@@ -533,28 +577,53 @@ function loadSettings() {
     if (saved.toastEnabled !== undefined && document.getElementById('setting-toast')) document.getElementById('setting-toast').checked = saved.toastEnabled;
     if (saved.wrapEnabled !== undefined && document.getElementById('setting-wrap')) document.getElementById('setting-wrap').checked = saved.wrapEnabled;
 
-    if (saved.glassBlur && document.getElementById('setting-glass-blur')) document.getElementById('setting-glass-blur').value = saved.glassBlur;
-    if (saved.glassOpacity && document.getElementById('setting-glass-opacity')) document.getElementById('setting-glass-opacity').value = saved.glassOpacity;
+    if (saved.glassBlur !== undefined && document.getElementById('setting-glass-blur')) document.getElementById('setting-glass-blur').value = saved.glassBlur;
+    if (saved.glassOpacity !== undefined && document.getElementById('setting-glass-opacity')) document.getElementById('setting-glass-opacity').value = saved.glassOpacity;
     if (saved.themeColor && document.getElementById('setting-theme-color')) document.getElementById('setting-theme-color').value = saved.themeColor;
 
     if (saved.bgType && document.getElementById('setting-bg-type')) document.getElementById('setting-bg-type').value = saved.bgType;
     if (saved.bgColor && document.getElementById('setting-bg-color')) document.getElementById('setting-bg-color').value = saved.bgColor;
     if (document.getElementById('setting-bg-image')) {
-        document.getElementById('setting-bg-image').value = saved.bgImage || defaultBackgroundImage;
+        let customBackground = localStorage.getItem('codesnip_custom_background');
+        if (!customBackground && typeof saved.bgImage === 'string' && saved.bgImage.startsWith('data:image/')) {
+            try {
+                localStorage.setItem('app_settings', JSON.stringify({ ...saved, bgImage: '' }));
+                localStorage.setItem('codesnip_custom_background', saved.bgImage);
+                customBackground = saved.bgImage;
+            } catch (error) {
+                localStorage.setItem('app_settings', JSON.stringify(saved));
+                console.warn('CodeSnip could not migrate its saved background image:', error);
+            }
+        }
+        document.getElementById('setting-bg-image').value = customBackground || saved.bgImage || defaultBackgroundImage;
     }
 
     applySettings();
-    renderCategories();
 }
 
-window.copyCode = function (id, event) {
+window.copyCode = async function (id, event) {
     const codeElem = document.getElementById(id);
     if (!codeElem) return;
 
-    navigator.clipboard.writeText(codeElem.innerText);
+    const text = codeElem.textContent;
+    let copied = false;
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+        }
+    } catch (error) {
+        console.warn('CodeSnip clipboard API failed; trying the legacy clipboard API:', error);
+    }
+    if (!copied) copied = copyTextFallback(text);
+    if (!copied) {
+        alert(currentLang === 'tr' ? 'Kod panoya kopyalanamadı.' : 'Could not copy the code.');
+        return;
+    }
 
-    const btn = event.target;
-    btn.innerText = t('Kopyalandı!', 'Copied!');
+    const btn = event && event.currentTarget ? event.currentTarget : event && event.target;
+    if (!btn) return;
+    btn.innerText = currentLang === 'es' ? '¡Copiado!' : t('Kopyalandı!', 'Copied!');
 
     const settingToast = document.getElementById('setting-toast');
     const toastEnabled = settingToast ? settingToast.checked : true;
@@ -563,12 +632,14 @@ window.copyCode = function (id, event) {
         if (toast) {
             toast.innerText = t('Kod panoya kopyalandı!', 'Code copied to clipboard!');
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
+            window.clearTimeout(toast.hideTimer);
+            toast.hideTimer = window.setTimeout(() => toast.classList.remove('show'), 2000);
         }
     }
 
-    setTimeout(() => {
-        btn.innerText = currentLang === 'tr' ? "Kopyala" : "Copy";
+    window.clearTimeout(btn.resetTimer);
+    btn.resetTimer = window.setTimeout(() => {
+        btn.innerText = currentLang === 'tr' ? "Kopyala" : currentLang === 'es' ? "Copiar" : "Copy";
     }, 1500);
 };
 
@@ -581,14 +652,14 @@ window.filterCategory = function (category, element) {
     if (element) element.classList.add('active');
 
     const titleMap = {
-        all: { tr: 'Tüm Kodlar', en: 'All Snippets' },
-        favorites: { tr: 'Favori Kodlarım', en: 'Favorite Snippets' }
+        all: { tr: 'Tüm Kodlar', en: 'All Snippets', es: 'Todos los fragmentos' },
+        favorites: { tr: 'Favori Kodlarım', en: 'Favorite Snippets', es: 'Fragmentos favoritos' }
     };
 
     const pageTitle = document.getElementById('page-title');
     if (pageTitle) {
         if (category === 'all' || category === 'favorites') {
-            pageTitle.innerText = titleMap[category][currentLang];
+            pageTitle.innerText = titleMap[category][currentLang] || titleMap[category].en;
         } else {
             const categories = readJsonStorage('codesnip_categories', []);
             const cat = categories.find(c => c.id === category);
@@ -617,13 +688,18 @@ function updateBadges(allSnips) {
     const badgeFav = document.getElementById(`badge-favorites`);
 
     if (badgeAll) badgeAll.innerText = allSnips.length;
-    if (badgeFav) badgeFav.innerText = allSnips.filter(s => s.isFavorite).length;
+    if (badgeFav) badgeFav.innerText = allSnips.reduce((count, snip) => count + (snip.isFavorite ? 1 : 0), 0);
 
     const categories = readJsonStorage('codesnip_categories', []);
+    const counts = new Map(categories.map(category => [category.id, 0]));
     categories.forEach(cat => {
-        const count = allSnips.filter(s => s.category === cat.id).length;
         const bEl = document.getElementById(`badge-${cat.id}`);
-        if (bEl) bEl.innerText = count;
+        if (bEl) bEl.innerText = '0';
+    });
+    allSnips.forEach(snip => counts.set(snip.category, (counts.get(snip.category) || 0) + 1));
+    counts.forEach((count, categoryId) => {
+        const badge = document.getElementById(`badge-${categoryId}`);
+        if (badge) badge.innerText = count;
     });
 }
 
@@ -675,22 +751,17 @@ if (spInputEl) {
             return;
         }
 
-        const cards = document.querySelectorAll('.snip-card');
         filtrelenmisKartlar = [];
-
-        cards.forEach(card => {
-            const titleElement = card.querySelector('h3');
-            const codeElement = card.querySelector('code');
-            if (!titleElement || !codeElement) return;
-
-            const originalTitle = titleElement.innerText;
-            const titleLower = originalTitle.toLowerCase();
-            const category = card.getAttribute('data-category') || 'kod';
-            const code = codeElement.innerText;
-
-            if (titleLower.includes(girdi) || category.includes(girdi)) {
-                filtrelenmisKartlar.push({ title: originalTitle, category, code, originalCard: card });
+        resultsDiv.classList.remove('spotlight-results-hidden');
+        readJsonStorage('all_snippets_data', []).some(snip => {
+            if (!snip || typeof snip.title !== 'string' || typeof snip.code !== 'string' ||
+                typeof snip.category !== 'string') return false;
+            if (currentCategory === 'favorites' && !snip.isFavorite) return false;
+            if (currentCategory !== 'all' && currentCategory !== 'favorites' && snip.category !== currentCategory) return false;
+            if (snip.title.toLowerCase().includes(girdi) || snip.category.toLowerCase().includes(girdi)) {
+                filtrelenmisKartlar.push({ title: snip.title, category: snip.category, code: snip.code });
             }
+            return filtrelenmisKartlar.length >= 100;
         });
 
         if (filtrelenmisKartlar.length > 0) {
@@ -724,13 +795,26 @@ if (spInputEl) {
             preview.appendChild(previewPre);
             resultsDiv.replaceChildren(list, preview);
         } else {
-            resultsDiv.innerHTML = `<div class="spotlight-hint">${currentLang === 'tr' ? 'Eşleşen kod bulunamadı.' : 'No matching code found.'}</div>`;
+            resultsDiv.innerHTML = `<div class="spotlight-hint">${currentLang === 'tr' ? 'Eşleşen kod bulunamadı.' : currentLang === 'es' ? 'No se encontraron resultados.' : 'No matching code found.'}</div>`;
         }
     });
 }
 
 // 🎹 Klavye Dinleyicisi
 window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const settingsModal = document.getElementById('settings-modal');
+        if (settingsModal && settingsModal.style.display !== 'none') {
+            settingsModal.style.display = 'none';
+            return;
+        }
+        const categoryModal = document.getElementById('category-modal');
+        if (categoryModal && categoryModal.style.display !== 'none') {
+            categoryModal.style.display = 'none';
+            return;
+        }
+    }
+
     const spotlightOverlay = document.getElementById('spotlight-overlay');
     const spotlightInput = document.getElementById('spotlight-input');
     const resultsDiv = document.getElementById('spotlight-results');
@@ -800,8 +884,10 @@ window.addEventListener('keydown', (e) => {
                 const kategori = girdi.substring(1, ilkBosluk).toLowerCase();
                 const kodIcerigi = girdi.substring(ilkBosluk + 1);
                 const varsayilanBaslik = `Quick Snippet (${kategori.toUpperCase()})`;
-
-                hariciKartEkle(varsayilanBaslik, kodIcerigi, kategori);
+                const categories = readJsonStorage('codesnip_categories', []);
+                const existingCategory = categories.find(category => category.id === kategori);
+                const targetCategory = existingCategory ? existingCategory.id : (categories[0]?.id || 'uncategorized');
+                if (!hariciKartEkle(varsayilanBaslik, kodIcerigi, targetCategory)) return;
 
                 spotlightInput.value = '';
                 spotlightOverlay.classList.add('spotlight-hidden');
@@ -816,7 +902,9 @@ window.addEventListener('keydown', (e) => {
             e.preventDefault();
             try {
                 const sifreliKisim = girdi.replace('import:', '');
-                const cozulmusMetin = decodeURIComponent(atob(sifreliKisim).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+                const binary = atob(sifreliKisim);
+                const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+                const cozulmusMetin = new TextDecoder().decode(bytes);
 
                 const gelenKart = JSON.parse(cozulmusMetin);
                 if (!gelenKart || typeof gelenKart !== 'object' ||
@@ -825,7 +913,7 @@ window.addEventListener('keydown', (e) => {
                     typeof gelenKart.category !== 'string' || !gelenKart.category.trim()) {
                     throw new Error('Invalid shared snippet structure');
                 }
-                hariciKartEkle(`${gelenKart.title} (Gelen)`, gelenKart.code, gelenKart.category);
+                if (!hariciKartEkle(`${gelenKart.title} (Gelen)`, gelenKart.code, gelenKart.category)) return;
 
                 spotlightInput.value = '';
                 spotlightOverlay.classList.add('spotlight-hidden');
@@ -840,7 +928,9 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         const anaAramaCubugu = document.getElementById('search-input');
         if (anaAramaCubugu) {
-            anaAramaCubugu.value = filtrelenmisKartlar[seciliIndeks] ? filtrelenmisKartlar[seciliIndeks].title : girdi;
+            anaAramaCubugu.value = seciliIndeks >= 0 && filtrelenmisKartlar[seciliIndeks]
+                ? filtrelenmisKartlar[seciliIndeks].title
+                : girdi;
             if (typeof searchSnips === 'function') searchSnips();
         }
 
@@ -877,15 +967,21 @@ function guncelleSpotlightQuickLook() {
 // 💾 JSON Dışa Aktarma (Export) - Çift tıklama korumalı
 window.exportCodeSnipData = async function () {
     try {
-        const localData = localStorage.getItem('all_snippets_data');
-        if (!localData || localData === '[]') {
-            alert(currentLang === 'tr' ? 'Yedeklenecek herhangi bir kod veya prompt bulunamadı!' : 'No snippets found to backup!');
-            return;
-        }
-        const result = await window.codeSnipAPI.exportData(localData);
+        const snippets = readJsonStorage('all_snippets_data', []);
+        const backup = {
+            version: 1,
+            snippets,
+            categories: readJsonStorage('codesnip_categories', []),
+            settings: readJsonStorage('app_settings', null),
+            customBackground: localStorage.getItem('codesnip_custom_background') || '',
+            notes: localStorage.getItem('codesnip_notes') || ''
+        };
+        const result = await window.codeSnipAPI.exportData(JSON.stringify(backup));
         if (result && result.success) alert(result.message);
+        else if (result && !result.canceled && result.message) alert(result.message);
     } catch (error) {
         console.error("Export hatası:", error);
+        alert(currentLang === 'tr' ? 'Yedek oluşturulamadı.' : 'The backup could not be created.');
     }
 };
 
@@ -897,9 +993,11 @@ window.importCodeSnipData = async function () {
     try {
         const result = await window.codeSnipAPI.importData();
         if (result && result.success) {
-            const importedSnippets = JSON.parse(result.data);
+            const importedData = JSON.parse(result.data);
+            const importedSnippets = Array.isArray(importedData) ? importedData : importedData && importedData.snippets;
             const validBackup = Array.isArray(importedSnippets) &&
                 importedSnippets.length <= 10000 &&
+                new Set(importedSnippets.map(snippet => snippet && snippet.id)).size === importedSnippets.length &&
                 importedSnippets.every(snippet =>
                     snippet && typeof snippet === 'object' && !Array.isArray(snippet) &&
                     typeof snippet.id === 'string' && snippet.id.trim().length > 0 &&
@@ -914,7 +1012,34 @@ window.importCodeSnipData = async function () {
                 return;
             }
 
-            localStorage.setItem('all_snippets_data', JSON.stringify(importedSnippets));
+            const fullBackup = !Array.isArray(importedData);
+            const customBackground = fullBackup ? importedData.customBackground : undefined;
+            if (customBackground !== undefined && customBackground !== '' &&
+                (typeof customBackground !== 'string' ||
+                    !/^data:image\/(?:png|jpeg|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(customBackground) ||
+                    customBackground.length > 1536 * 1024)) {
+                alert(currentLang === 'tr' ? 'Yedek dosyasındaki arka plan görseli geçersiz.' : 'The backup background image is invalid.');
+                return;
+            }
+
+            const updates = new Map([['all_snippets_data', JSON.stringify(importedSnippets)]]);
+            if (fullBackup && Array.isArray(importedData.categories)) updates.set('codesnip_categories', JSON.stringify(importedData.categories));
+            if (fullBackup && importedData.settings && typeof importedData.settings === 'object') updates.set('app_settings', JSON.stringify(importedData.settings));
+            if (fullBackup && typeof importedData.notes === 'string') updates.set('codesnip_notes', importedData.notes);
+            if (fullBackup) updates.set('codesnip_custom_background', customBackground || '');
+            const previous = new Map(Array.from(updates.keys(), key => [key, localStorage.getItem(key)]));
+            try {
+                updates.forEach((value, key) => {
+                    if (key === 'codesnip_custom_background' && !value) localStorage.removeItem(key);
+                    else localStorage.setItem(key, value);
+                });
+            } catch (error) {
+                previous.forEach((value, key) => {
+                    if (value === null) localStorage.removeItem(key);
+                    else localStorage.setItem(key, value);
+                });
+                throw error;
+            }
             alert(currentLang === 'tr' ? 'Verileriniz başarıyla geri yüklendi! Uygulama yenilenecektir.' : 'Data successfully restored! App will reload.');
             window.location.reload();
         } else if (result && result.message) {
@@ -927,21 +1052,33 @@ window.importCodeSnipData = async function () {
 };
 
 function addCategoryProcess() {
-    const nameTr = document.getElementById('cat-name-tr').value;
+    const nameTr = document.getElementById('cat-name-tr').value.trim();
     const icon = document.getElementById('cat-icon-select').value;
 
     if (!nameTr) return;
 
     let categories = readJsonStorage('codesnip_categories', []);
+    const slugify = value => value
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('tr')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || `category-${Date.now()}`;
+    let id = slugify(nameTr);
+    let suffix = 2;
+    while (categories.some(category => category.id === id)) {
+        id = `${slugify(nameTr)}-${suffix++}`;
+    }
 
     categories.push({
-        id: nameTr.toLowerCase().replace(/\s+/g, '-'),
-        name: { tr: nameTr, en: nameTr },
+        id,
+        name: { tr: nameTr, en: nameTr, es: nameTr },
         icon: icon
     });
 
     localStorage.setItem('codesnip_categories', JSON.stringify(categories));
     document.getElementById('category-modal').style.display = 'none';
+    document.getElementById('cat-name-tr').value = '';
     renderCategories();
 }
 
@@ -951,10 +1088,28 @@ function deleteCategory(event, categoryId) {
     if (!confirm("Bu kategoriyi silmek istediğine emin misin?")) return;
 
     let categories = readJsonStorage('codesnip_categories', []);
+    if (categories.length <= 1) {
+        alert(currentLang === 'tr' ? 'En az bir kategori kalmalıdır.' : 'At least one category must remain.');
+        return;
+    }
     const updatedCategories = categories.filter(c => c.id !== categoryId);
+    const fallbackCategory = updatedCategories[0];
+
+    if (fallbackCategory) {
+        const allSnips = readJsonStorage('all_snippets_data', []);
+        let changed = false;
+        allSnips.forEach(snip => {
+            if (snip.category === categoryId) {
+                snip.category = fallbackCategory.id;
+                changed = true;
+            }
+        });
+        if (changed) localStorage.setItem('all_snippets_data', JSON.stringify(allSnips));
+    }
 
     localStorage.setItem('codesnip_categories', JSON.stringify(updatedCategories));
     renderCategories();
+    renderSnips();
 }
 
 function toggleAboutModal() {

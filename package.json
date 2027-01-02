@@ -1,14 +1,22 @@
 {
   "name": "codesnip-app",
-  "version": "26Q3.6",
+  "version": "26.4.0",
+  "description": "An offline-first desktop manager for code snippets, terminal commands, and AI prompts.",
+  "author": "CodeSnip Development Team",
+  "desktopName": "CodeSnip",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CodeSnip-DevTeam/CodeSnip.git"
+  },
   "main": "main.js",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder",
-    "dist:win": "electron-builder --win",
-    "dist:mac": "electron-builder --mac",
-    "dist:linux": "electron-builder --linux"
+    "dist:win": "electron-builder --win nsis portable --publish never",
+    "dist:win:setup": "electron-builder --win nsis --publish never",
+    "dist:mac": "electron-builder --mac dmg zip pkg --universal --publish never",
+    "dist:linux": "electron-builder --linux AppImage deb rpm tar.gz --publish never"
   },
   "devDependencies": {
     "electron": "^31.0.0",
@@ -18,19 +26,65 @@
     "appId": "com.selim.codesnip",
     "productName": "CodeSnip",
     "win": {
-      "target": "portable",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
       "icon": "icon.ico"
     },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "selectPerMachineByDefault": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "CodeSnip",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
     "mac": {
-      "target": "dmg",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["universal"]
+        },
+        {
+          "target": "zip",
+          "arch": ["universal"]
+        },
+        {
+          "target": "pkg",
+          "arch": ["universal"]
+        }
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
       "category": "public.app-category.developer-tools"
     },
     "linux": {
       "target": [
         "AppImage",
-        "deb"
+        "deb",
+        "rpm",
+        "tar.gz"
       ],
-      "category": "Development"
+      "artifactName": "${productName}-${version}.${ext}",
+      "maintainer": "CodeSnip Development Team",
+      "syncDesktopName": true,
+      "category": "Development",
+      "icon": "icon.png"
     },
     "directories": {
       "output": "dist"
